@@ -1,5 +1,4 @@
-name: Сборка APK
-
+name: Build APK
 on:
   push:
     branches: [ main ]
@@ -9,36 +8,32 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Забрать код
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Установить Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
-      - name: Установить Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: Установить зависимости
-        run: npm install
+      - uses: android-actions/setup-android@v3
 
-      - name: Создать Android-проект
-        run: npx cap add android
+      - name: Install and sync
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
 
-      - name: Синхронизировать веб-файлы
-        run: npx cap sync android
-
-      - name: Собрать APK
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Выложить APK как артефакт
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: goldbox-apk
