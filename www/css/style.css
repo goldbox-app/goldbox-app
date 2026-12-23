@@ -1,0 +1,70 @@
+:root {
+  --bg: #101018;
+  --panel: #1a1a26;
+  --gold: #f5c542;
+  --gold-dark: #c79a1e;
+  --text: #f2f2f7;
+  --muted: #9a9aad;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "PT Sans", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2a2a3a;
+}
+
+.logo { width: 40px; height: 40px; flex: none; }
+
+.title {
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.title span { color: var(--gold); }
+
+.balance-card {
+  margin: 20px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid #2f2f42;
+  border-radius: 14px;
+}
+
+.balance-label { font-size: 14px; color: var(--muted); }
+
+.balance-value {
+  font-size: 34px;
+  font-weight: bold;
+  color: var(--gold);
+  margin-top: 4px;
+}
+
+.actions { margin: 0 20px; display: grid; gap: 12px; }
+
+button {
+  font: inherit;
+  font-weight: bold;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #1a1400;
+  transition: transform 0.15s, background 0.15s;
+}
+
+button:active { transform: scale(0.97); }
+button:hover { background: var(--gold-dark); }
+
+.note { margin: 20px; font-size: 14px; color: var(--muted); line-height: 1.5; }

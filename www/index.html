@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gold Box</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="6" y="16" width="36" height="26" rx="4" fill="#f5c542"/>
+      <path d="M6 20 L24 6 L42 20 L42 24 L6 24 Z" fill="#c79a1e"/>
+      <rect x="20" y="22" width="8" height="8" rx="1.5" fill="#101018"/>
+    </svg>
+    <h1 class="title">GOLD <span>BOX</span></h1>
+  </header>
+
+  <section class="balance-card">
+    <div class="balance-label">Твой баланс</div>
+    <div class="balance-value"><span id="balance">0</span> 🪙</div>
+  </section>
+
+  <section class="actions">
+    <button id="add-coins">Получить 100 монет (тест)</button>
+    <button disabled>Открыть кейс (скоро)</button>
+  </section>
+
+  <p class="note">
+    Это стартовый каркас приложения. Дальше перенесём сюда кейсы,
+    промокоды и подключим Firestore из firebase-config.js.
+  </p>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
