@@ -2,562 +2,373 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gold Box — Админка</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLD BOX — админка</title>
 <style>
-:root{--bg:#0b1226;--card:#131b2e;--card2:#1b2440;--line:#28365a;--gold:#f5b301;--gold2:#ffd34d;--txt:#e8ecf2;--mut:#8fa0bd;--bad:#ff5470;--ok:#37d67a}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:radial-gradient(1200px 500px at 50% -10%,#152146 0%,var(--bg) 60%);color:var(--txt);font:16px/1.45 "PT Sans",Arial,sans-serif;min-height:100vh;padding:20px 14px 40px}
-main{max-width:560px;margin:0 auto}
-h1{font-size:22px;margin:10px 0 2px}
+:root{--bg:#0d1220;--card:#151b2e;--in:#0f1526;--line:#26304a;--txt:#e8ecf7;--dim:#8a94ad;--gold:#f5c04a;--green:#3ddc84;--red:#ff5c7a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"PT Sans",Arial,sans-serif;font-size:16px;padding:14px;max-width:780px;margin:0 auto}
+h1{font-size:22px;margin:2px 0 4px}
 h2{font-size:17px;margin-bottom:8px}
-.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#f5b301,#e09600);color:#221a00;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
-.btn:active{transform:scale(.98)}
-.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.btn.danger{color:var(--bad);border-color:rgba(255,84,112,.4)}
-.btn.small{width:auto;padding:10px 14px}
-.row{display:flex;gap:8px;align-items:center}
-.inp{background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font-size:16px;font-family:inherit;width:100%}
-.inp:focus{outline:2px solid var(--gold);outline-offset:-1px}
-label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabbtn{flex:1;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--mut);font-family:inherit;font-size:13px;cursor:pointer}
-.tabbtn.active{color:var(--gold);border-color:var(--gold)}
-.pane{display:none}.pane.active{display:block}
-.pitem{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.pitem .nm{flex:1;font-size:14px}
-.pitem .vl{width:110px}
-.okmsg{color:var(--ok);font-size:14px;margin-top:8px;display:none}
-.prow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
-.prow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.prow .co{color:var(--gold2);font-weight:700;white-space:nowrap}
-.prow .vl{width:86px}
-.itemrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.itemrow .nm{flex:1;font-weight:700}
-.itemrow .am{color:var(--gold2)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2635;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:5}
-.warn{color:#ffd34d;font-size:12px;margin-top:8px;line-height:1.4}
-.check{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}
-.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
-.role{color:var(--gold2);font-size:13px;margin:-6px 0 12px}
-
-.pill{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:10px 0;width:64px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
-.pill:active{transform:scale(.97)}
-.pill.add{color:var(--ok);border-color:rgba(55,214,122,.35)}
-.pill.sub{color:var(--bad);border-color:rgba(255,84,112,.35)}
-.pill.zero{color:var(--gold2);border-color:rgba(245,179,1,.45)}
-.pill.ok{width:auto;padding:10px 12px;font-size:14px;color:var(--ok);border-color:rgba(55,214,122,.35)}
-.pill.danger2{width:auto;padding:10px 12px;font-size:14px;color:var(--bad);border-color:rgba(255,84,112,.35)}
-.prow2{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.prow2 .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.prow2 .l1 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow2 .l1 .co{color:var(--gold2);font-weight:700;white-space:nowrap}
-.prow2 .l2{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin:4px 0 8px;flex-wrap:wrap}
-.prow2 .l3{display:flex;gap:8px;flex-wrap:wrap}
-.modal{position:fixed;inset:0;background:rgba(4,8,20,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
-.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:420px}
-.mbox h3{font-size:18px;margin-bottom:6px}
-.mbox .msub{color:var(--mut);font-size:13px;margin-bottom:10px}
-.mbox #mInp{font-size:24px;text-align:center;padding:14px}
-.mbox .mhint{color:var(--mut);font-size:12px;margin:8px 0 0}
-.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:var(--mut);font-size:18px;padding:4px;line-height:1}
-.pwrap{position:relative}
+.sub,.note{color:var(--dim);font-size:13px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+input,textarea{width:100%;background:var(--in);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:15px;margin:6px 0;font-family:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;background:#1d2742;color:var(--txt);font-family:inherit}
+button:disabled{opacity:.45}
+.gold{background:var(--gold);color:#221a08}
+.red{background:#3a1d26;color:var(--red);border:1px solid #5a2c3c}
+.green{background:#17301f;color:var(--green);border:1px solid #2c5a44}
+.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{background:var(--card);border:1px solid var(--line)}
+.tabs button.on{background:var(--gold);color:#221a08;border-color:var(--gold)}
+.item{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.dim2{color:var(--dim);font-size:12px;margin-top:4px}
+.ok{color:var(--green);font-size:13px;margin-top:6px;min-height:18px}
+.err{color:var(--red);font-size:13px;margin-top:6px;min-height:18px}
+.pw{position:relative}
+.eye{position:absolute;right:6px;top:6px;background:none;padding:4px 8px;font-size:16px}
+.overlay{position:fixed;inset:0;background:rgba(4,8,18,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(94vw,440px)}
+.modal h3{margin-bottom:10px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#1d2742;border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:12px;transition:.25s;opacity:0;z-index:99;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700}
+.tag.pend{background:#3a2f14;color:var(--gold)}
+.tag.ok{background:#17301f;color:var(--green)}
+.tag.rej{background:#3a1d26;color:var(--red)}
 </style>
 </head>
 <body>
-<main>
-<h1>👑 GOLD BOX — админка</h1>
-<p class="sub">Удалённое управление экономикой. Изменения подхватывают все игроки без новой сборки APK.</p>
+<div id="toast" class="toast"></div>
 
-<div id="gate">
-  <div class="card">
-    <h2>Вход администратора</h2>
-    <p class="sub">Почта и пароль от твоего аккаунта в приложении. Доступ получают только почты из списков админов и модераторов.</p>
-    <input class="inp" id="mailInput" type="email" placeholder="Почта" autocomplete="email">
-    <div class="pwrap" style="margin-top:8px"><input class="inp" id="passInput" type="password" placeholder="Пароль"><button class="eye" id="btnEye" type="button" title="Показать пароль">👁</button></div>
-    <button class="btn" id="btnLogin" style="margin-top:12px">Войти</button>
-    <div class="err" id="loginErr"></div>
-    <div class="warn">Если только что включил вход по почте в Firebase — подожди минуту. Забыл пароль: в Firebase Console → Аутентификация → Пользователи можно сбросить.</div>
-  </div>
-  <div class="card" id="cfgFallback" style="display:none">
-    <h2>Подключение к Firebase</h2>
-    <p class="sub">Я не нашла js/firebase-config.js. Вставь значения из Firebase Console → Project settings → Your apps → SDK setup and configuration.</p>
-    <input class="inp" id="cfgApiKey" placeholder="apiKey">
-    <input class="inp" id="cfgProject" placeholder="projectId" style="margin-top:8px">
-    <input class="inp" id="cfgAppId" placeholder="appId" style="margin-top:8px">
-    <button class="btn ghost" id="btnCfg" style="margin-top:12px">Подключить</button>
-  </div>
+<div id="cfgBox" class="card" hidden>
+ <h1>👑 GOLD BOX — админка</h1>
+ <h2>Подключение к Firebase</h2>
+ <div class="note">Я не нашла js/firebase-config.js. Вставь значения из Firebase Console → Project settings → Your apps → SDK setup and configuration (объект firebaseConfig в виде JSON).</div>
+ <textarea id="cfgText" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+ <button id="cfgGo" class="gold">Подключить</button>
+ <div class="err" id="cfgErr"></div>
 </div>
 
-<div id="panel" style="display:none">
-  <div class="role" id="roleLine"></div>
-  <div class="tabs" id="tabBar">
-    <button class="tabbtn active" data-pane="p-eco">Экономика</button>
-    <button class="tabbtn" data-pane="p-promo">Промокоды</button>
-    <button class="tabbtn" data-pane="p-banner">Рассылка</button>
-    <button class="tabbtn" data-pane="p-reqs">Заявки</button>
-    <button class="tabbtn" data-pane="p-users">Игроки</button>
-    <button class="tabbtn" data-pane="p-mods" id="modsTab">Модераторы</button>
-  </div>
-
-  <div class="pane active" id="p-eco">
-    <div class="card">
-      <h2>Цены кейсов</h2>
-      <div class="pitem"><span class="nm">Обычный кейс</span><input class="inp vl" id="c1" type="number"></div>
-      <div class="pitem"><span class="nm">Средний кейс</span><input class="inp vl" id="c2" type="number"></div>
-      <div class="pitem"><span class="nm">Золотой кейс</span><input class="inp vl" id="c3" type="number"></div>
-    </div>
-    <div class="card">
-      <h2>Процент продажи скинов</h2>
-      <p class="sub" style="margin-bottom:8px">Сколько процентов от стоимости получает игрок при продаже (0–100)</p>
-      <div class="pitem"><span class="nm">Обычные</span><input class="inp vl" id="s-common" type="number"></div>
-      <div class="pitem"><span class="nm">Редкие</span><input class="inp vl" id="s-rare" type="number"></div>
-      <div class="pitem"><span class="nm">Эпические</span><input class="inp vl" id="s-epic" type="number"></div>
-      <div class="pitem"><span class="nm">Легендарные</span><input class="inp vl" id="s-legend" type="number"></div>
-    </div>
-    <div class="card">
-      <h2>Апгрейд</h2>
-      <div class="pitem"><span class="nm">Шанс успеха, %</span><input class="inp vl" id="upg" type="number"></div>
-    </div>
-    <div class="card">
-      <h2>Колесо фортуны — 8 призов</h2>
-      <div class="row" style="flex-wrap:wrap">
-        <input class="inp" id="w0" type="number" style="width:64px">
-        <input class="inp" id="w1" type="number" style="width:64px">
-        <input class="inp" id="w2" type="number" style="width:64px">
-        <input class="inp" id="w3" type="number" style="width:64px">
-        <input class="inp" id="w4" type="number" style="width:64px">
-        <input class="inp" id="w5" type="number" style="width:64px">
-        <input class="inp" id="w6" type="number" style="width:64px">
-        <input class="inp" id="w7" type="number" style="width:64px">
-      </div>
-    </div>
-    <button class="btn" id="btnEcoSave">Сохранить экономику</button>
-    <div class="okmsg" id="ecoMsg">Сохранено в облако ✓</div>
-  </div>
-
-  <div class="pane" id="p-promo">
-    <div class="card">
-      <h2>Добавить промокод</h2>
-      <div class="row">
-        <input class="inp" id="npCode" placeholder="КОД" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
-        <input class="inp" id="npAmount" type="number" placeholder="Сумма G" style="width:100px">
-        <input class="inp" id="npUses" type="number" placeholder="Лимит" style="width:84px" title="Сколько раз можно активировать. 0 = без лимита">
-        <button class="btn small" id="btnPromoAdd">Создать</button>
-      </div>
-      <p class="sub" style="margin:8px 0 0">Лимит: сколько всего раз код можно активировать. 0 или пусто = без ограничений.</p>
-    </div>
-    <div class="card"><h2>Активные промокоды</h2><div id="promoList"></div></div>
-  </div>
-
-  <div class="pane" id="p-banner">
-    <div class="card">
-      <h2>Рассылка всем игрокам</h2>
-      <p class="sub">Текст сообщения (покажется в приложении в виде баннера)</p>
-      <textarea class="inp" id="bannerText" rows="3" placeholder="Например: Привет! С наступающим Новым годом! Плюс 1000 G по коду NEWYEAR"></textarea>
-      <div class="row" style="margin-top:10px">
-        <label class="check" style="margin:0"><input type="checkbox" id="bannerActive"> Баннер активен?</label>
-        <input class="inp" id="bannerSince" type="date" style="width:auto" title="Показывать с даты (необязательно)">
-      </div>
-      <button class="btn" id="btnBannerSave" style="margin-top:12px">Опубликовать / выключить</button>
-      <div class="okmsg" id="banMsg">Сохранено ✓</div>
-      <p class="sub" style="margin-top:8px">Баннер видят все игроки при следующем запуске приложения. Так работает «рассылка» без push-уведомлений.</p>
-    </div>
-  </div>
-
-  <div class="pane" id="p-reqs">
-    <div class="card">
-      <h2>Заявки на вывод</h2>
-      <p class="sub">Игрок пишет свой SO2 ID и сумму. Одобришь — G спишется у него сама, и отправишь голду в игре по его ID.</p>
-      <div id="reqList"></div>
-      <button class="btn small ghost" id="btnReqsReload" style="margin-top:8px">Обновить</button>
-    </div>
-  </div>
-
-  <div class="pane" id="p-users">
-    <div class="card">
-      <h2>Игроки</h2>
-      <div class="row" style="margin-bottom:8px">
-        <input class="inp" id="userSearch" placeholder="Поиск по нику">
-        <button class="btn small ghost" id="btnUsersReload">Обновить</button>
-      </div>
-      <div id="userList"></div>
-    </div>
-  </div>
-
-  <div class="pane" id="p-mods">
-    <div class="card">
-      <h2>Модераторы</h2>
-      <p class="sub">Модератор может промокоды, рассылку и просмотр игроков. Экономику, начисление монет и права — только админ.</p>
-      <div class="row">
-        <input class="inp" id="modEmail" type="email" placeholder="Почта модератора">
-        <button class="btn small" id="btnModAdd">Добавить</button>
-      </div>
-      <div id="modList" style="margin-top:8px"></div>
-      <p class="sub" style="margin-top:8px">Свою почту админа не убирай! Список админов правится в Firebase Console → Firestore → admins/list.</p>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:8px">
-    <div class="row">
-      <button class="btn small ghost" id="btnExit">Выйти</button>
-    </div>
-    <p class="sub" style="margin:8px 0 0">Изменения применяются у игроков при следующем запуске приложения.</p>
-  </div>
+<div id="loginBox" class="card" hidden>
+ <h1>👑 GOLD BOX — админка</h1>
+ <div class="sub">Удалённое управление экономикой. Изменения подхватываются игроками в реальном времени.</div>
+ <h2>Вход администратора</h2>
+ <input id="lEmail" type="email" placeholder="Почта" autocomplete="username">
+ <div class="pw"><input id="lPass" type="password" placeholder="Пароль" autocomplete="current-password"><button id="lEye" class="eye" type="button" aria-label="Показать пароль">👁</button></div>
+ <button id="lGo" class="gold wide">Войти</button>
+ <div class="note">Почта и пароль от твоего аккаунта в приложении. Доступ получают только почты из списков админов и модераторов.</div>
+ <div class="note">Если только что включил вход по почте в Firebase — подожди минуту. Забыл пароль: в Firebase Console → Аутентификация → Пользователи можно сбросить.</div>
+ <div class="err" id="lErr"></div>
 </div>
-</main>
-<div class="modal" id="modal">
-  <div class="mbox">
-    <h3 id="mTitle"></h3>
-    <div class="msub" id="mSub"></div>
-    <div id="mInpWrap"><input class="inp" id="mInp" type="number" inputmode="numeric" placeholder="0"></div>
-    <p class="mhint" id="mHint"></p>
-    <div class="row" style="margin-top:14px">
-      <button class="btn" id="mOk" style="flex:1">ОК</button>
-      <button class="btn small ghost" id="mCancel">Отмена</button>
-    </div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
 
+<div id="mainBox" hidden>
+ <h1>👑 GOLD BOX — админка</h1>
+ <div class="sub">Удалённое управление экономикой. Изменения видны игрокам через секунды — без новой сборки APK.</div>
+ <div class="ok" id="roleLine"></div>
+ <div class="tabs" id="tabs"></div>
+ <div id="content"></div>
+ <button id="lOut" class="wide">Выйти</button>
+ <div class="note">Изменения применяются у игроков в реальном времени — перезапуск приложения не нужен.</div>
+</div>
+
+<div id="modalHost"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script>
 'use strict';
-var $=function(s){return document.querySelector(s)};
-var db=null,auth=null,ready=false,ROLE='';
-var MANUAL=null;
-try{MANUAL=JSON.parse(localStorage.getItem('gb_admin_cfg')||'null')}catch(e){MANUAL=null}
-var CFG=(typeof firebaseConfig!=='undefined')?firebaseConfig:MANUAL;
-
-function showToast(msg){var t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},3000)}
-function showFallback(){
- $('#gate').children[0].style.display='none';
- $('#cfgFallback').style.display='block';
+function $(s){return document.querySelector(s)}
+function esc(t){var d=document.createElement('div');d.textContent=(t==null?'':String(t));return d.innerHTML}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2800)}
+function fmtDate(ms){if(!ms)return'';var d=new Date(ms);function p(n){return(n<10?'0':'')+n}return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+var db=null,auth=null,myEmail='',role='none',curTab='',unsub={};
+function getCfg(){try{return window.FIREBASE_CONFIG||window.firebaseConfig||JSON.parse(localStorage.getItem('gb_fb_cfg')||'null')}catch(e){return null}}
+function show(id){['cfgBox','loginBox','mainBox'].forEach(function(x){$('#'+x).hidden=(x!==id)})}
+function boot(){
+ if(typeof firebase==='undefined'){show('cfgBox');$('#cfgErr').textContent='Скрипты облака не загрузились — проверь интернет и обнови страницу.';return}
+ var c=getCfg();
+ if(!c||!c.apiKey){show('cfgBox');return}
+ startCloud(c);
 }
-function loadScripts(){
- if(!CFG||!CFG.apiKey){showFallback();return}
- var s1=document.createElement('script');
- s1.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
- s1.onload=function(){
-  var s2=document.createElement('script');
-  s2.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
-  s2.onload=function(){
-   var s3=document.createElement('script');
-   s3.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
-   s3.onload=function(){
-    try{
-     firebase.initializeApp(CFG);
-     db=firebase.firestore();auth=firebase.auth();ready=true;
-     $('#loginErr').textContent='';
-     firebase.auth().onAuthStateChanged(function(u){if(!u){localStorage.removeItem('gb_admin_remember');showGate();return}if(localStorage.getItem('gb_admin_remember')==='1'){checkAccess(u.email)}else{showGate()}});
-    }catch(e){$('#loginErr').textContent='Ошибка подключения: '+e.message}
-   };
-   document.head.appendChild(s3);
-  };
-  document.head.appendChild(s2);
+function startCloud(c){
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(c);
+  db=firebase.firestore();auth=firebase.auth();
+  show('loginBox');
+  auth.onAuthStateChanged(function(u){
+   if(u){myEmail=(u.email||'').trim().toLowerCase();whoAmI();}
+   else show('loginBox');
+  });
+ }catch(e){show('cfgBox');$('#cfgErr').textContent='Не удалось подключить Firebase: '+e.message}
+}
+window.addEventListener('load',boot);
+$('#cfgGo').addEventListener('click',function(){
+ try{var c=JSON.parse($('#cfgText').value);if(!c.apiKey)throw new Error('в конфиге нет apiKey');localStorage.setItem('gb_fb_cfg',JSON.stringify(c));startCloud(c);}catch(e){$('#cfgErr').textContent='Не похоже на JSON конфига: '+e.message}
+});
+$('#lEye').addEventListener('click',function(){var p=$('#lPass');p.type=(p.type==='password')?'text':'password'});
+$('#lGo').addEventListener('click',function(){
+ var e=$('#lEmail').value.trim(),p=$('#lPass').value;
+ if(!e||!p){$('#lErr').textContent='Впиши почту и пароль.';return}
+ $('#lErr').textContent='';
+ auth.signInWithEmailAndPassword(e,p).catch(function(err){$('#lErr').textContent='Не удалось войти: '+(err&&err.code==='auth/invalid-credential'?'неверная почта или пароль':err.message)});
+});
+$('#lOut').addEventListener('click',function(){Object.keys(unsub).forEach(function(k){unsub[k]();delete unsub[k]});auth.signOut().then(function(){show('loginBox')})});
+function whoAmI(){
+ Promise.all([db.collection('admins').doc('list').get(),db.collection('moderators').get()]).then(function(rs){
+  var a=(rs[0].exists&&rs[0].data().emails||[]).map(function(x){return String(x).trim().toLowerCase()});
+  var mods=[];rs[1].forEach(function(d){var em=(d.data().email||'').trim().toLowerCase();if(em)mods.push(em)});
+  if(a.indexOf(myEmail)>=0)role='admin';
+  else if(mods.indexOf(myEmail)>=0)role='mod';
+  else{$('#lErr').textContent='Эта почта не в списках админов и модераторов.';auth.signOut();return}
+  $('#roleLine').textContent=role==='admin'?'👑 Ты админ — доступ ко всему':'🛡 Ты модератор — промокоды, рассылка, просмотр игроков и чат';
+  show('mainBox');openTab(role==='admin'?'eco':'chat');
+ }).catch(function(e){$('#lErr').textContent='Не удалось проверить доступ: '+e.message});
+}
+var TABS=[['eco','Экономика'],['promos','Промокоды'],['news','Рассылка'],['reqs','Заявки'],['users','Игроки'],['chat','Чат'],['mods','Модераторы']];
+var RENDER={},SUBS={};
+function openTab(t){
+ curTab=t;
+ Object.keys(unsub).forEach(function(k){try{unsub[k]()}catch(e){}delete unsub[k]});
+ var el=$('#tabs');el.innerHTML='';
+ TABS.forEach(function(p){
+  if((p[0]==='eco'||p[0]==='mods'||p[0]==='reqs')&&role!=='admin')return;
+  var b=document.createElement('button');b.textContent=p[1];
+  if(t===p[0])b.className='on';
+  b.onclick=function(){openTab(p[0])};el.appendChild(b);
+ });
+ $('#content').innerHTML='';
+ (RENDER[t]||function(){})();
+ (SUBS[t]||function(){})();
+}
+function setVal(id,v){var el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v}
+function openModal(html){$('#modalHost').innerHTML='<div class="overlay" id="ovl"><div class="modal">'+html+'</div></div>';
+ $('#ovl').addEventListener('click',function(e){if(e.target.id==='ovl')closeModal()})}
+function closeModal(){$('#modalHost').innerHTML=''}
+
+/* === Экономика === */
+RENDER.eco=function(){
+ $('#content').innerHTML=
+ '<div class="card"><h2>Цены кейсов</h2>'+
+ '<input id="eCn" type="number" min="0" placeholder="Обычный кейс"><input id="eCm" type="number" min="0" placeholder="Средний кейс"><input id="eCg" type="number" min="0" placeholder="Золотой кейс">'+
+ '<h2 style="margin-top:14px">Процент продажи скинов</h2><div class="note">Сколько процентов от стоимости получает игрок при продаже (0–100)</div>'+
+ '<input id="eSc" type="number" min="0" max="100" placeholder="Обычные"><input id="eSr" type="number" min="0" max="100" placeholder="Редкие"><input id="eSe" type="number" min="0" max="100" placeholder="Эпические"><input id="eSl" type="number" min="0" max="100" placeholder="Легендарные">'+
+ '<h2 style="margin-top:14px">Апгрейд</h2><input id="eUp" type="number" min="0" max="100" placeholder="Шанс успеха, %">'+
+ '<h2 style="margin-top:14px">Колесо фортуны — 8 призов</h2><div class="row">'+[0,1,2,3,4,5,6,7].map(function(i){return'<input id="eW'+i+'" type="number" min="0" style="width:60px;flex:1" placeholder="приз '+(i+1)+'">'}).join('')+'</div>'+
+ '<button id="eSave" class="gold wide" style="margin-top:12px">Сохранить экономику</button><div class="ok" id="eOk"></div></div>';
+ $('#eSave').onclick=function(){
+  var w=[];for(var i=0;i<8;i++)w.push(Number($('#eW'+i).value)||0);
+  db.collection('config').doc('economy').set({
+   casePrices:{normal:Number($('#eCn').value)||0,medium:Number($('#eCm').value)||0,gold:Number($('#eCg').value)||0},
+   sale:{common:Number($('#eSc').value)||0,rare:Number($('#eSr').value)||0,epic:Number($('#eSe').value)||0,legend:Number($('#eSl').value)||0},
+   upgrade:Number($('#eUp').value)||0,wheel:w
+  }).then(function(){$('#eOk').textContent='Сохранено в облако ✓ — игроки увидят через секунды'});
  };
- document.head.appendChild(s1);
-}
-function showGate(){$('#gate').style.display='block';$('#panel').style.display='none';document.getElementById('mailInput').focus()}
-
-/* вход */
-$('#btnLogin').addEventListener('click',function(){
- if(!ready){$('#loginErr').textContent='Облако ещё подключается, подожди секунду';return}
- var em=($('#mailInput').value||'').trim().toLowerCase(),p=$('#passInput').value;
- if(!em||!p){$('#loginErr').textContent='Введи почту и пароль';return}
- var b=$('#btnLogin');b.disabled=true;b.textContent='Вхожу…';$('#loginErr').textContent='';
- auth.signInWithEmailAndPassword(em,p).then(function(r){
-  b.disabled=false;b.textContent='Войти';
-  localStorage.setItem('gb_admin_remember','1');
-  return checkAccess(r.user.email);
- }).catch(function(e){
-  b.disabled=false;b.textContent='Войти';
-  var c=(e&&e.code)||'';
-  $('#loginErr').textContent=(c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0)?'Неверный пароль':
-   (c.indexOf('user-not-found')>=0)?'Нет аккаунта с такой почтой':
-   (c.indexOf('too-many-requests')>=0)?'Слишком много попыток — подожди минуту':
-   ('Не удалось войти: '+(c||''));
+};
+SUBS.eco=function(){
+ unsub.eco=db.collection('config').doc('economy').onSnapshot(function(s){
+  if(!s.exists)return;var d=s.data()||{};var cp=d.casePrices||{},sa=d.sale||{},w=d.wheel||[];
+  setVal('eCn',cp.normal!=null?cp.normal:'');setVal('eCm',cp.medium!=null?cp.medium:'');setVal('eCg',cp.gold!=null?cp.gold:'');
+  setVal('eSc',sa.common!=null?sa.common:'');setVal('eSr',sa.rare!=null?sa.rare:'');setVal('eSe',sa.epic!=null?sa.epic:'');setVal('eSl',sa.legend!=null?sa.legend:'');
+  setVal('eUp',d.upgrade!=null?d.upgrade:'');
+  for(var i=0;i<8;i++)setVal('eW'+i,w[i]!=null?w[i]:'');
  });
-});
-$('#passInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnLogin').click()});
-$('#btnEye').addEventListener('click',function(){var p=$('#passInput');var show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'🙈':'👁'});
+};
 
-function checkAccess(email){
- var calls=0,role='';
- function done(){ROLE=role;openPanel()}
- db.collection('admins').doc('list').get().then(function(d){
-  var a=(d&&d.exists&&d.data().emails)||[];
-  if(a.indexOf(email)>=0)role='admin';
-  return db.collection('moderators').doc('list').get();
- }).then(function(d){
-  if(!role){var m=(d&&d.exists&&d.data().emails)||[];if(m.indexOf(email)>=0)role='mod'}
-  done();
- }).catch(function(e){
-  $('#loginErr').textContent='Не удалось проверить права: '+(e.code||'');
+/* === Промокоды === */
+RENDER.promos=function(){
+ $('#content').innerHTML=
+ '<div class="card"><h2>Добавить промокод</h2><input id="pCode" placeholder="Код (латиница и цифры)"><input id="pGold" type="number" min="1" placeholder="Сколько G даёт"><input id="pLimit" type="number" min="0" placeholder="Лимит активаций (0 или пусто = без ограничений)"><button id="pGo" class="gold wide">Создать</button><div class="ok" id="pOk"></div></div>'+
+ '<div class="card"><h2>Активные промокоды</h2><div id="pList"><div class="note">Пока пусто</div></div></div>';
+ $('#pGo').onclick=function(){
+  var code=($('#pCode').value||'').trim().toUpperCase().replace(/[^A-Z0-9_]/g,'');
+  var g=Number($('#pGold').value),l=Number($('#pLimit').value)||0;
+  if(code.length<2){toast('Код минимум 2 символа (латиница/цифры)');return}
+  if(!g){toast('Укажи, сколько G даёт код');return}
+  db.collection('promos').doc(code).set({gold:g,limit:l,used:0,active:true,created:Date.now()}).then(function(){toast('Промокод '+code+' создан');$('#pCode').value='';$('#pGold').value='';$('#pLimit').value='';$('#pOk').textContent='Промокод активен ✓'});
+ };
+};
+SUBS.promos=function(){
+ unsub.promos=db.collection('promos').orderBy('created','desc').onSnapshot(function(snap){
+  var h='';snap.forEach(function(d){var p=d.data();
+   h+='<div class="item"><b>'+esc(d.id)+'</b><span style="float:right;color:var(--gold);font-weight:700">'+p.gold+' G</span>'+
+   '<div class="dim2">Использований: '+(p.used||0)+(p.limit?' / '+p.limit:' — без лимита')+'</div>'+
+   '<button class="red" data-code="'+esc(d.id)+'" style="margin-top:8px">Удалить</button></div>';
+  });
+  $('#pList').innerHTML=h||'<div class="note">Пока пусто</div>';
+  Array.prototype.forEach.call($('#pList').querySelectorAll('[data-code]'),function(b){
+   b.onclick=function(){var c=b.getAttribute('data-code');db.collection('promos').doc(c).delete().then(function(){toast('Промокод '+c+' удалён')})};
+  });
+ });
+};
+
+/* === Рассылка === */
+RENDER.news=function(){
+ $('#content').innerHTML='<div class="card"><h2>Рассылка всем игрокам</h2><textarea id="nText" rows="4" placeholder="Текст сообщения (покажется в приложении в виде баннера)"></textarea><div class="row"><label class="note"><input type="checkbox" id="nOn" style="width:auto"> Баннер активен?</label><button id="nGo" class="gold">Опубликовать / выключить</button></div><div class="ok" id="nOk"></div></div>';
+ $('#nGo').onclick=function(){
+  db.collection('config').doc('banner').set({text:$('#nText').value.trim(),active:$('#nOn').checked,ts:Date.now()}).then(function(){$('#nOk').textContent='Сохранено ✓ — баннер виден игрокам через секунды'});
+ };
+};
+SUBS.news=function(){
+ unsub.news=db.collection('config').doc('banner').onSnapshot(function(s){
+  if(!s.exists)return;var d=s.data()||{};
+  setVal('nText',d.text||'');var cb=$('#nOn');if(cb)cb.checked=!!d.active;
+ });
+};
+
+/* === Заявки === */
+RENDER.reqs=function(){
+ $('#content').innerHTML='<div class="card"><h2>Заявки на вывод</h2><div class="note">Игрок пишет свой SO2 ID и сумму. Одобришь — G спишется у него сама, и отправишь голду в игре по его ID. Отклонишь — напиши причину, игрок её увидит.</div><div id="rList"><div class="note">Загружаю…</div></div></div>';
+};
+SUBS.reqs=function(){
+ unsub.reqs=db.collection('requests').orderBy('ts','desc').limit(80).onSnapshot(function(snap){
+  var h='',n=0;
+  snap.forEach(function(d){var r=d.data();var st=r.status||'pending';
+   var tag=st==='pending'?'<span class="tag pend">На рассмотрении</span>':st==='approved'?'<span class="tag ok">Одобрена</span>':'<span class="tag rej">Отклонена</span>';
+   h+='<div class="item"><b>'+esc(r.nick||'Игрок')+'</b><span style="float:right;color:var(--gold);font-weight:700">'+r.amount+' G</span>'+
+   '<div class="dim2">SO2 ID: '+esc(r.so2||'—')+' · '+fmtDate(r.ts)+'</div><div style="margin-top:6px">'+tag+'</div>';
+   if(r.reason)h+='<div class="dim2" style="color:var(--red)">Причина: '+esc(r.reason)+'</div>';
+   if(st==='pending'&&role==='admin')h+='<div class="row" style="margin-top:8px"><button class="green" data-ap="'+esc(d.id)+'">Одобрить</button><button class="red" data-rj="'+esc(d.id)+'">Отклонить</button></div>';
+   h+='</div>';n++;
+  });
+  $('#rList').innerHTML=h||'<div class="note">Заявок пока нет</div>';
+  Array.prototype.forEach.call($('#rList').querySelectorAll('[data-ap]'),function(b){b.onclick=function(){var d=snapDoc(snap,b.getAttribute('data-ap'));if(d)approveReq(d.id,d.data())}});
+  Array.prototype.forEach.call($('#rList').querySelectorAll('[data-rj]'),function(b){b.onclick=function(){var d=snapDoc(snap,b.getAttribute('data-rj'));if(d)rejectReq(d.id,d.data())}});
+ });
+};
+function snapDoc(snap,id){var f=null;snap.forEach(function(d){if(d.id===id)f=d});return f}
+function approveReq(id,r){
+ db.runTransaction(function(tr){
+  return tr.get(db.collection('users').doc(r.uid)).then(function(u){
+   if(!u.exists)throw new Error('Игрок не найден');
+   var g=u.data().gold||0;
+   if(g<r.amount)throw new Error('У игрока только '+g+' G — меньше суммы заявки');
+   tr.update(db.collection('users').doc(r.uid),{gold:g-r.amount});
+   tr.update(db.collection('requests').doc(id),{status:'approved',decidedAt:Date.now()});
+  });
+ }).then(function(){toast('Одобрено: у '+r.nick+' списано '+r.amount+' G')}).catch(function(e){toast(e.message)});
+}
+function rejectReq(id,r){
+ openModal('<h3>Отклонить заявку — '+esc(r.nick)+'</h3><div class="note">Напиши причину — игрок увидит её в профиле. Только текст, не только цифры 🙂</div><textarea id="rjReason" rows="3" placeholder="Например: неверный SO2 ID"></textarea><div class="row"><button class="red" id="rjGo">Отклонить</button><button id="rjNo">Отмена</button></div>');
+ $('#rjNo').onclick=closeModal;
+ $('#rjGo').onclick=function(){
+  var rs=($('#rjReason').value||'').trim();
+  if(!rs){$('#rjReason').style.borderColor='var(--red)';$('#rjReason').placeholder='Сначала напиши причину';return}
+  db.collection('requests').doc(id).update({status:'rejected',reason:rs,decidedAt:Date.now()}).then(function(){toast('Заявка отклонена — игрок увидит причину');closeModal()});
+ };
+}
+
+/* === Игроки === */
+RENDER.users=function(){
+ $('#content').innerHTML='<div class="card"><h2>Игроки</h2><input id="uSearch" placeholder="Поиск по нику"><div class="row"><button id="uRef">Обновить</button><span class="dim2">Список обновляется сам в реальном времени</span></div><div id="uList"><div class="note">Загружаю…</div></div></div>';
+ $('#uRef').onclick=function(){SUBS.users();toast('Обновлено')};
+ $('#uSearch').addEventListener('input',function(){paintUsers(cache.users||[])});
+};
+SUBS.users=function(){
+ if(unsub.users)unsub.users();
+ unsub.users=db.collection('users').onSnapshot(function(snap){
+  var arr=[];snap.forEach(function(d){arr.push({id:d.id,data:d.data()})});
+  cache.users=arr;paintUsers(arr);
+ });
+};
+function paintUsers(arr){
+ var q=($('#uSearch')?$('#uSearch').value:'').trim().toLowerCase();
+ var h='';arr.forEach(function(p){var u=p.data();
+  var nick=u.nick||'Игрок';
+  if(q&&nick.toLowerCase().indexOf(q)<0)return;
+  h+='<div class="item"><b>'+esc(nick)+'</b><span style="float:right;color:var(--gold);font-weight:700">'+(u.gold||0)+' G</span>'+
+  '<div class="dim2">SO2 ID: '+esc(u.so2||'—')+' · '+fmtDate(u.created)+'</div>';
+  if(role==='admin')h+='<div class="row" style="margin-top:8px"><button class="green" data-op="+" data-uid="'+esc(p.id)+'" data-nick="'+esc(nick)+'">+</button><button class="red" data-op="-" data-uid="'+esc(p.id)+'" data-nick="'+esc(nick)+'">−</button><button class="gold" data-op="0" data-uid="'+esc(p.id)+'" data-nick="'+esc(nick)+'">0</button></div>';
+  h+='</div>';
+ });
+ $('#uList').innerHTML=h||'<div class="note">Игроков не найдено</div>';
+ if(role!=='admin')return;
+ Array.prototype.forEach.call($('#uList').querySelectorAll('[data-op]'),function(b){
+  b.onclick=function(){userOp(b.getAttribute('data-uid'),b.getAttribute('data-nick'),b.getAttribute('data-op'))};
  });
 }
-function openPanel(){
- $('#gate').style.display='none';
- $('#panel').style.display='block';
- $('#roleLine').textContent=ROLE==='admin'?'Ты админ — доступ ко всему':'Ты модератор — экономика и монеты скрыты';
- $('#modsTab').style.display=ROLE==='admin'?'':'none';
- if(ROLE!=='admin'){document.querySelector('[data-pane="p-eco"]').style.display='none';document.querySelector('[data-pane="p-eco"]').classList.remove('active');document.querySelector('[data-pane="p-promo"]').click()}
- loadEco();loadPromos();loadReqs();loadUsers();loadBanner();if(ROLE==='admin')loadMods();
+function userOp(uidx,nick,op){
+ if(op==='0'){
+  openModal('<h3>Обнуление: '+esc(nick)+'</h3><div class="note">Баланс игрока станет 0 G. Случайно не нажмётся — подтверждение обязательно.</div><div class="row"><button class="red" id="zGo">Да, обнулить</button><button id="zNo">Отмена</button></div>');
+  $('#zNo').onclick=closeModal;
+  $('#zGo').onclick=function(){
+   db.collection('users').doc(uidx).update({gold:0}).then(function(){toast('Баланс '+nick+' обнулён');closeModal()}).catch(function(e){toast('Ошибка записи: '+e.code)});
+  };
+  return;
+ }
+ var sign=(op==='+')?1:-1;
+ openModal('<h3>'+(op==='+'?'Начислить':'Списать')+' G: '+esc(nick)+'</h3><input id="opAmt" type="number" min="1" placeholder="Сколько G"><div class="row"><button class="gold" id="opGo">'+(op==='+'?'Начислить':'Списать')+'</button><button id="opNo">Отмена</button></div>');
+ $('#opNo').onclick=closeModal;
+ $('#opGo').onclick=function(){
+  var a=Number($('#opAmt').value);
+  if(!a||a<=0){$('#opAmt').placeholder='Впиши число больше 0';return}
+  db.runTransaction(function(tr){
+   return tr.get(db.collection('users').doc(uidx)).then(function(u){
+    if(!u.exists)throw new Error('Игрок не найден');
+    var g=u.data().gold||0,ng=g+sign*a;
+    if(ng<0)throw new Error('У игрока только '+g+' G — столько списать нельзя');
+    tr.update(db.collection('users').doc(uidx),{gold:ng});
+   });
+  }).then(function(){toast((sign>0?'Начислено ':'Списано ')+a+' G — игрок увидит через секунды');closeModal()}).catch(function(e){toast(e.message)});
+ };
 }
 
-/* вкладки */
-var tabs=document.querySelectorAll('.tabbtn');
-for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){
- if(this.style.display==='none')return;
- for(var j=0;j<tabs.length;j++)tabs[j].classList.remove('active');
- document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('active')});
- this.classList.add('active');
- document.getElementById(this.getAttribute('data-pane')).classList.add('active');
-});
-
-/* экономика */
-function loadEco(){
- db.collection('config').doc('economy').get().then(function(doc){
-  var d=(doc&&doc.exists)?doc.data():{};
-  $('#c1').value=(d.cases&&d.cases.c1&&d.cases.c1.price)||500;
-  $('#c2').value=(d.cases&&d.cases.c2&&d.cases.c2.price)||1500;
-  $('#c3').value=(d.cases&&d.cases.c3&&d.cases.c3.price)||5000;
-  $('#s-common').value=Math.round(((d.sell&&d.sell.common)||0.6)*100);
-  $('#s-rare').value=Math.round(((d.sell&&d.sell.rare)||0.65)*100);
-  $('#s-epic').value=Math.round(((d.sell&&d.sell.epic)||0.7)*100);
-  $('#s-legend').value=Math.round(((d.sell&&d.sell.legend)||0.8)*100);
-  $('#upg').value=Math.round(((d.upgradeChance!==undefined)?d.upgradeChance:0.4)*100);
-  var w=d.wheel||[50,250,100,1000,75,500,100,2000];
-  for(var i=0;i<8;i++)$('#w'+i).value=w[i];
- }).catch(function(e){showToast('Не удалось загрузить экономику')});
-}
-$('#btnEcoSave').addEventListener('click',function(){
- var data={
-  cases:{c1:{price:+$('#c1').value||500},c2:{price:+$('#c2').value||1500},c3:{price:+$('#c3').value||5000}},
-  sell:{common:(+$('#s-common').value||60)/100,rare:(+$('#s-rare').value||65)/100,epic:(+$('#s-epic').value||70)/100,legend:(+$('#s-legend').value||80)/100},
-  upgradeChance:(+$('#upg').value||40)/100,
-  wheel:[]};
- for(var i=0;i<8;i++)data.wheel.push(+$('#w'+i).value||0);
- db.collection('config').doc('economy').set(data).then(function(){
-  $('#ecoMsg').style.display='block';setTimeout(function(){$('#ecoMsg').style.display='none'},2500);
- }).catch(function(){showToast('Ошибка сохранения')});
-});
-
-/* промокоды */
-function loadPromos(){
- db.collection('promos').get().then(function(qs){
-  var box=$('#promoList');box.innerHTML='';
-  if(qs.empty){box.innerHTML='<p class="sub" style="margin:0">Пока нет промокодов</p>';return}
-  qs.forEach(function(doc){
-   var d=doc.data();
-   var row=document.createElement('div');
-   row.className='itemrow';
-   row.innerHTML='<span class="nm">'+doc.id+'</span><span class="am">+'+(d.amount||0)+' G</span><span class="am">'+(d.uses?'осталось '+d.uses:'без лимита')+'</span><button class="btn small danger" data-del="'+doc.id+'">Удалить</button>';
-   box.appendChild(row);
+/* === Чат === */
+RENDER.chat=function(){
+ $('#content').innerHTML='<div class="card"><h2>Чат</h2><div class="note">Последние сообщения. Удаляй мусор и мути нарушителей — игрок увидит это сразу.</div><div id="cList"><div class="note">Загружаю…</div></div></div>';
+};
+SUBS.chat=function(){
+ unsub.chat=db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(function(snap){
+  var h='';snap.forEach(function(d){var m=d.data();
+   h+='<div class="item"><b>'+esc(m.nick||'Гость')+'</b><span class="dim2" style="float:right">'+fmtDate(m.ts)+'</span>'+
+   '<div style="margin-top:4px">'+esc(m.text)+'</div>'+
+   '<div class="row" style="margin-top:8px">🔥 '+(m.fire?Object.keys(m.fire).length:0)+' · 👎 '+(m.dis?Object.keys(m.dis).length:0)+
+   '<span style="flex:1"></span><button class="red" data-del="'+esc(d.id)+'">Удалить</button><button data-mute="1" data-uid="'+esc(m.uid||'')+'" data-nick="'+esc(m.nick||'Гость')+'">Мут</button></div></div>';
   });
- }).catch(function(){showToast('Не удалось загрузить промокоды')});
-}
-$('#btnPromoAdd').addEventListener('click',function(){
- var code=($('#npCode').value||'').trim().toUpperCase();
- var amount=+$('#npAmount').value||0;
- var uses=+$('#npUses').value||0;
- if(!code){showToast('Введи код');return}
- if(!amount||amount<1){showToast('Введи сумму');return}
- db.collection('promos').doc(code).set({amount:amount,active:true,uses:uses}).then(function(){
-  $('#npCode').value='';$('#npAmount').value='';$('#npUses').value='';
-  showToast('Промокод '+code+' создан');loadPromos();
- }).catch(function(){showToast('Ошибка создания')});
-});
-$('#promoList').addEventListener('click',function(e){
- var b=e.target.closest('[data-del]');if(!b)return;
- db.collection('promos').doc(b.getAttribute('data-del')).delete().then(function(){showToast('Удалён');loadPromos()});
-});
-
-/* рассылка */
-function loadBanner(){
- db.collection('config').doc('banner').get().then(function(doc){
-  var d=(doc&&doc.exists)?doc.data():{};
-  $('#bannerText').value=d.text||'';
-  $('#bannerActive').checked=!!d.active;
-  if(d.since)$('#bannerSince').value=d.since;
- }).catch(function(){});
-}
-$('#btnBannerSave').addEventListener('click',function(){
- db.collection('config').doc('banner').set({text:$('#bannerText').value.trim(),active:$('#bannerActive').checked,since:$('#bannerSince').value||''}).then(function(){
-  $('#banMsg').style.display='block';setTimeout(function(){$('#banMsg').style.display='none'},2500);
- }).catch(function(){showToast('Ошибка сохранения')});
-});
-
-/* игроки */
-function loadUsers(){
- db.collection('users').orderBy('ts','desc').limit(50).get().then(function(qs){
-  var box=$('#userList');box.innerHTML='';
-  if(qs.empty){box.innerHTML='<p class="sub" style="margin:0">Пока никто не синхронизировался</p>';return}
-  var q=($('#userSearch').value||'').toLowerCase();
-  qs.forEach(function(doc){
-   var d=doc.data(),st=d.state||{};
-   var nick=d.nick||st.nick||'Игрок';
-   if(q&&nick.toLowerCase().indexOf(q)<0)return;
-   var so2=st.so2Id||d.so2Id||'';
-   var row=document.createElement('div');
-   row.className='prow2';
-   row.innerHTML='<div class="l1"><span class="nm">'+nick+'</span><span class="co">'+(st.coins||0)+' G</span></div>'
-    +'<div class="l2"><span class="am">SO2 ID: '+(so2||'—')+'</span><span class="am">'+(d.ts?new Date(d.ts).toLocaleDateString():'')+'</span></div>'
-    +(ROLE==='admin'?'<div class="l3"><button class="pill add" data-op="add" data-uid="'+doc.id+'">+</button><button class="pill sub" data-op="sub" data-uid="'+doc.id+'">−</button><button class="pill zero" data-op="zero" data-uid="'+doc.id+'">0</button></div>':'');
-   box.appendChild(row);
-  });
- }).catch(function(){showToast('Не удалось загрузить игроков')});
-}
-$('#btnUsersReload').addEventListener('click',loadUsers);
-$('#userSearch').addEventListener('input',loadUsers);
-
-/* окно начисления / списания / обнуления */
-var MOP='',MUID='',MREQ='';
-function openModal(op,uid,nick,coins){
- MOP=op;MUID=uid;
- var t=$('#mTitle'),sub=$('#mSub');
- if(op==='add'){t.textContent='Начислить G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Введи, сколько G начислить игроку'}
- if(op==='sub'){t.textContent='Списать G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Больше баланса списать нельзя — в минус не уйдёт'}
- if(op==='zero'){t.textContent='Обнулить аккаунт «'+nick+'»?';sub.textContent='Баланс станет 0 G';$('#mHint').textContent='Сумму лучше запомнить — обратно не вернуть'}
- if(op==='rej'){t.textContent='Отклонить заявку — '+nick;sub.textContent='Игрок увидит причину под своей заявкой';$('#mHint').textContent='Напиши причину — например «несовпадение SO2 ID»';$('#mInp').type='text';$('#mInp').placeholder='Причина отклонения';$('#mOk').textContent='Отклонить'}
- $('#mInp').type='number';$('#mInp').placeholder='0';$('#mInp').value='';$('#mOk').textContent='ОК';$('#mOk').disabled=false;
- $('#mInpWrap').style.display=(op==='zero')?'none':'block';
- $('#modal').style.display='flex';
- setTimeout(function(){if(op!=='zero')$('#mInp').focus()},50);
-}
-$('#mInp').addEventListener('keydown',function(e){if(e.key==='Enter')$('#mOk').click()});
-$('#mCancel').addEventListener('click',function(){$('#modal').style.display='none';$('#mOk').textContent='ОК';$('#mInp').type='number';$('#mInp').placeholder='0'});
-$('#modal').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
-$('#mOk').addEventListener('click',function(){
- if(MOP==='rej'){
-  var rs=($('#mInp').value||'').trim();
-  if(!rs){showToast('Напиши причину отклонения');return}
-  var btn=this;btn.disabled=true;
-  db.collection('requests').doc(MREQ).update({status:'rejected',reason:rs,doneTs:Date.now()}).then(function(){
-   btn.disabled=false;$('#modal').style.display='none';showToast('Заявка отклонена');loadReqs();
-  }).catch(function(e){btn.disabled=false;showToast('Ошибка записи: '+((e&&e.code)||'неизвестно'))});
-  return}
- var n=(MOP==='zero')?0:Math.floor(+$('#mInp').value||0);
- if(MOP!=='zero'&&!n){showToast('Введи сумму');return}
- var btn=this;btn.disabled=true;
- db.collection('users').doc(MUID).get().then(function(doc){
-  if(!doc||!doc.exists){btn.disabled=false;$('#modal').style.display='none';showToast('Игрок не найден');return}
-  var st=doc.data().state||{};var was=st.coins||0;var now=was;
-  if(MOP==='add')now=was+n;
-  if(MOP==='sub')now=Math.max(0,was-n);
-  if(MOP==='zero')now=0;
-  st.coins=now;
-  return db.collection('users').doc(MUID).set({ts:Date.now(),nick:st.nick||'Игрок',coins:now,state:st}).then(function(){
-   btn.disabled=false;$('#modal').style.display='none';
-   showToast((MOP==='add'?'Начислено: ':'Списано: ')+'было '+was+', стало '+now);
-   loadUsers();
-  });
- }).catch(function(e){
-  btn.disabled=false;
-  if(MOP==='zero'){
-   /* запасной путь: мягкое обновление полей */
-   db.collection('users').doc(MUID).update({'state.coins':0,coins:0,ts:Date.now()}).then(function(){
-    $('#modal').style.display='none';showToast('Обнулено: стало 0');loadUsers();
-   }).catch(function(e2){showToast('Ошибка записи: '+((e2&&e2.code)||'permission-denied'))});
-  } else {
-   $('#modal').style.display='none';
-   showToast('Ошибка записи: '+((e&&e.code)||''));
-  }
+  $('#cList').innerHTML=h||'<div class="note">Сообщений пока нет</div>';
+  Array.prototype.forEach.call($('#cList').querySelectorAll('[data-del]'),function(b){b.onclick=function(){db.collection('chat').doc(b.getAttribute('data-del')).delete().then(function(){toast('Сообщение удалено у всех')})}});
+  Array.prototype.forEach.call($('#cList').querySelectorAll('[data-mute]'),function(b){b.onclick=function(){muteUser(b.getAttribute('data-uid'),b.getAttribute('data-nick'))}});
  });
-});
-$('#userList').addEventListener('click',function(e){
- var b=e.target.closest('[data-op]');if(!b)return;
- var uid=b.getAttribute('data-uid'),op=b.getAttribute('data-op');
- var nm=b.closest('.prow2');var nick=nm?nm.querySelector('.nm').textContent:'Игрок';
- var coins=nm?parseInt((nm.querySelector('.co').textContent||'0'),10)||0:0;
- openModal(op,uid,nick,coins);
-});
-
-/* заявки на вывод */
-function loadReqs(){
- db.collection('requests').get().then(function(qs){
-  var box=$('#reqList');box.innerHTML='';
-  var arr=[];
-  qs.forEach(function(doc){var d=doc.data();if(d&&d.status==='new')arr.push({id:doc.id,d:d})});
-  if(!arr.length){box.innerHTML='<p class="sub" style="margin:0">Новых заявок нет</p>';return}
-  arr.sort(function(a,b){return (b.d.ts||0)-(a.d.ts||0)});
-  arr.forEach(function(r){
-   var d=r.d;
-   var row=document.createElement('div');
-   row.className='prow2';
-   row.innerHTML='<div class="l1"><span class="nm">'+(d.nick||'Игрок')+'</span><span class="co">'+(d.amount||0)+' G</span></div>'
-    +'<div class="l2"><span class="am">SO2 ID: '+(d.so2Id||'—')+'</span><span class="am">'+(d.ts?new Date(d.ts).toLocaleString():'')+'</span></div>'
-    +'<div class="l3"><button class="pill ok" data-appr="'+r.id+'">Одобрить</button><button class="pill danger2" data-rej="'+r.id+'">Отклонить</button></div>';
-   box.appendChild(row);
-  });
- }).catch(function(){showToast('Не удалось загрузить заявки')});
+};
+function muteUser(muid,nick){
+ if(!muid){toast('У сообщения нет автора — мутить некого');return}
+ openModal('<h3>Мут: '+esc(nick)+'</h3><div class="note">Игрок не сможет писать в чат выбранный срок.</div><div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><button class="red" data-h="1">1 час</button><button class="red" data-h="24">24 часа</button><button class="red" data-h="0">Навсегда</button><button id="mNo">Отмена</button></div>');
+ $('#mNo').onclick=closeModal;
+ Array.prototype.forEach.call($('#modalHost').querySelectorAll('[data-h]'),function(b){
+  b.onclick=function(){var h=b.getAttribute('data-h');
+   var up=(h==='0')?{mutedUntil:'forever'}:{mutedUntil:Date.now()+Number(h)*3600000};
+   db.collection('users').doc(muid).update(up).then(function(){toast(nick+' в муте');closeModal()});
+  };
+ });
 }
-$('#btnReqsReload').addEventListener('click',loadReqs);
-$('#reqList').addEventListener('click',function(e){
- var a=e.target.closest('[data-appr]'),r=e.target.closest('[data-rej]');
- if(!a&&!r)return;
- var id=a?a.getAttribute('data-appr'):r.getAttribute('data-rej');
- var approve=!!a;
- db.collection('requests').doc(id).get().then(function(doc){
-  if(!doc||!doc.exists){showToast('Заявка не найдена');return}
-  var d=doc.data();
-  if(!approve){MOP='rej';MREQ=id;openModal('rej','',d.nick||'Игрок',0);return}
-  return db.collection('users').doc(d.uid).get().then(function(ud){
-   if(!ud||!ud.exists){showToast('Игрок не найден');return}
-   var st=ud.data().state||{};var was=st.coins||0;var now=Math.max(0,was-(d.amount||0));
-   st.coins=now;
-   return db.collection('users').doc(d.uid).set({ts:Date.now(),nick:st.nick||'Игрок',coins:now,state:st});
-  }).then(function(){
-   return db.collection('requests').doc(id).update({status:'done',doneTs:Date.now()});
-  }).then(function(){showToast('Одобрено — G списана у игрока');loadReqs()});
- }).catch(function(){showToast('Не удалось обработать заявку')});
-});
 
-/* модераторы */
-function loadMods(){
- db.collection('moderators').doc('list').get().then(function(d){
-  var arr=(d&&d.exists&&d.data().emails)||[];
-  var box=$('#modList');box.innerHTML=arr.length?'':'<p class="sub" style="margin:0">Модераторов пока нет</p>';
-  arr.forEach(function(em,idx){
-   var row=document.createElement('div');
-   row.className='itemrow';
-   row.innerHTML='<span class="nm" style="font-weight:400">'+em+'</span><button class="btn small danger" data-rm="'+idx+'">Убрать</button>';
-   box.appendChild(row);
+/* === Модераторы === */
+RENDER.mods=function(){
+ $('#content').innerHTML='<div class="card"><h2>Модераторы</h2><div class="note">Модератор следит за чатом: удаляет сообщения и выдаёт мут. Промокоды, рассылка и просмотр игроков тоже доступны; экономика и права — только админу.</div><div class="row"><input id="mEmail" type="email" placeholder="Почта модератора" style="flex:1"><button id="mAdd" class="gold">Добавить</button></div><div id="mList"><div class="note">Пока пусто</div></div></div>'+
+ '<div class="card"><h2>Админы</h2><div class="note">Свою почту админа не убирай! Список админов правится в Firebase Console → Firestore → admins/list.</div><div id="aList"></div></div>';
+ $('#mAdd').onclick=function(){
+  var e=($('#mEmail').value||'').trim().toLowerCase();
+  if(!e||e.indexOf('@')<0){toast('Впиши почту');return}
+  db.collection('moderators').doc(e.replace(/[.#$/\[\]]/g,'_')).set({email:e,added:Date.now()}).then(function(){toast('Модератор добавлен');$('#mEmail').value=''});
+ };
+};
+SUBS.mods=function(){
+ unsub.mods=db.collection('moderators').onSnapshot(function(snap){
+  var h='';snap.forEach(function(d){var m=d.data();
+   h+='<div class="item"><b>'+esc(m.email||d.id)+'</b><button class="red" data-rm="'+esc(d.id)+'" style="float:right">Убрать</button></div>';
   });
- }).catch(function(){showToast('Не удалось загрузить модераторов')});
-}
-$('#btnModAdd').addEventListener('click',function(){
- var em=($('#modEmail').value||'').trim().toLowerCase();
- if(!/^[^@]+@[^@]+\.[^@]+$/.test(em)){showToast('Введи корректную почту');return}
- db.collection('moderators').doc('list').get().then(function(d){
-  var arr=(d&&d.exists&&d.data().emails)||[];
-  if(arr.indexOf(em)<0)arr.push(em);
-  return db.collection('moderators').doc('list').set({emails:arr});
- }).then(function(){$('#modEmail').value='';showToast('Модератор добавлен');loadMods()}).catch(function(){showToast('Ошибка')});
-});
-$('#modList').addEventListener('click',function(e){
- var b=e.target.closest('[data-rm]');if(!b)return;
- db.collection('moderators').doc('list').get().then(function(d){
-  var arr=(d&&d.exists&&d.data().emails)||[];
-  arr.splice(+b.getAttribute('data-rm'),1);
-  return db.collection('moderators').doc('list').set({emails:arr});
- }).then(function(){showToast('Убран');loadMods()});
-});
-
-$('#btnExit').addEventListener('click',function(){if(auth)auth.signOut();localStorage.removeItem('gb_admin_remember');ROLE='';showGate()});
-
-$('#btnCfg').addEventListener('click',function(){
- var apiKey=$('#cfgApiKey').value.trim(),projectId=$('#cfgProject').value.trim(),appId=$('#cfgAppId').value.trim();
- if(!apiKey||!projectId){showToast('Заполни apiKey и projectId');return}
- if(!appId)appId='1:0:web:manual';
- CFG={apiKey:apiKey,authDomain:projectId+'.firebaseapp.com',projectId:projectId,storageBucket:projectId+'.appspot.com',appId:appId};
- localStorage.setItem('gb_admin_cfg',JSON.stringify(CFG));
- showGate();loadScripts();
-});
-
-loadScripts();
+  $('#mList').innerHTML=h||'<div class="note">Пока пусто</div>';
+  Array.prototype.forEach.call($('#mList').querySelectorAll('[data-rm]'),function(b){b.onclick=function(){db.collection('moderators').doc(b.getAttribute('data-rm')).delete().then(function(){toast('Модератор убран')})}});
+ });
+ unsub.adm=db.collection('admins').doc('list').onSnapshot(function(s){
+  var a=(s.exists&&s.data().emails||[]).join(', ');
+  $('#aList').innerHTML='<div class="dim2">'+esc(a)+'</div>';
+ });
+};
 </script>
 </body>
 </html>
