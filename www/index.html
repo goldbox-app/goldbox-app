@@ -736,6 +736,7 @@ function openReel(c,forced){
    +'<div class="row" style="margin-top:12px"><button class="btn ghost" id="btnKeep">В инвентарь</button><button class="btn" id="btnSell">Продать за '+sell+'</button></div>';
   juice(won.r);
   pushRealDrop(S.nick,won,c.name);
+  if(cloudReady){try{db.collection('drops').add({nick:S.nick,item:won.n,r:won.r,case:c.name,ts:Date.now()})}catch(e){}}
   $('#btnKeep').addEventListener('click',function(){
    S.inv.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:won.n,r:won.r,v:won.v});
    S.seen[won.n]=(S.seen[won.n]||0)+1;
@@ -968,12 +969,25 @@ $('#btnRef').addEventListener('click',function(){
  if(!code){toast('Введи код друга');return}
  if(code===refCode()){toast('Это твой собственный код 🙂');return}
  if(S.refUsed[code]){toast('Этот код уже активирован');return}
- S.refUsed[code]=true;
- if(!S.refActive){S.refActive=true;S.refOpenCount=0}
- addCoins(200);S.xp+=10;
- save();renderTop();renderProfile();$('#refInput').value='';
- sfxWin(false);
- toast('Код друга активирован: +200 монет!');
+ if(!cloudReady){toast('Коды друзей работают после подключения облака — проверь интернет');return}
+ db.collection('refcodes').doc(code).get().then(function(doc){
+  if(!doc||!doc.exists||!doc.data().owner){toast('Такого кода нет — попроси друга скопировать код из профиля');return}
+  var owner=doc.data().owner;
+  if(owner===S.uid){toast('Это твой собственный код 🙂');return}
+  S.refUsed[code]=true;
+  if(!S.refActive){S.refActive=true;S.refOpenCount=0}
+  addCoins(200);S.xp+=10;
+  db.collection('users').doc(owner).get().then(function(rd){
+   if(rd&&rd.exists){
+    var rs=rd.data().state||{};
+    rs.coins=(rs.coins||0)+300;rs.xp=(rs.xp||0)+10;
+    db.collection('users').doc(owner).set({ts:Date.now(),nick:rs.nick||'Игрок',coins:rs.coins,state:rs,refCount:(rd.data().refCount||0)+1});
+   }
+  }).catch(function(){});
+  save();renderTop();renderProfile();$('#refInput').value='';
+  sfxWin(false);
+  toast('Код друга активирован: тебе +200, другу +300 монет!');
+ }).catch(function(){toast('Не удалось связаться с облаком — проверь интернет')});
 });
 function refBump(){
  if(S.refActive&&!S.refGifted){
