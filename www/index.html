@@ -145,6 +145,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .vs-cell .vv{font-size:15px;font-weight:700}
 .vs-cell.win{border-color:var(--ok)}
 .vs-mid{font-weight:700;color:var(--gold);text-align:center}
+.aerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px;text-align:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
@@ -268,8 +269,13 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
       <div class="stat" id="statsBox"></div>
     </div>
     <div class="card">
-      <h2>Облачная синхронизация</h2>
-      <p class="sub" id="cloudState" style="margin:0">Не настроена — прогресс хранится на этом телефоне</p>
+      <h2>Аккаунт</h2>
+      <div class="stat" style="margin-bottom:6px"><div class="st"><span>Аккаунт</span><b id="accName">Гость</b></div></div>
+      <p class="sub" id="accState" style="margin:0 0 10px">Без аккаунта: прогресс только на этом телефоне</p>
+      <div class="row">
+        <button class="btn small" id="btnAuthOpen">Войти / Регистрация</button>
+        <button class="btn small ghost danger" id="btnLogout" hidden>Выйти</button>
+      </div>
     </div>
     <button class="btn ghost danger" id="btnReset">Сбросить прогресс</button>
   </section>
@@ -581,7 +587,7 @@ function renderProfile(){
  $('#titleChips').innerHTML=tc;
  $('#refInfo').textContent=S.refActive?(S.refGifted?'Бонус друга получен':'Открыто кейсов по бонусу: '+S.refOpenCount+'/5 — на 5-м получишь подарок!'):'Введи код друга и получи 200 монет';
  var cs=$('#cloudState');
- cs.textContent=cloudReady?'Подключена — прогресс сохраняется в облако':'Не настроена — прогресс хранится на этом телефоне';
+ if(cs)cs.textContent=cloudReady?'Подключена — прогресс сохраняется в облако':'Не настроена — прогресс хранится на этом телефоне';
 }
 function renderAll(){renderTop();renderStreak();renderWheel();renderCases();renderBattle();renderInv();renderColl();renderQuests();renderProfile()}
 
@@ -837,7 +843,7 @@ $('#invGrid').addEventListener('click',function(e){
    $('#btnUpGo').addEventListener('click',function(){
     S.coins-=cost;S.inv.splice(i,1);S.tradeSel=S.tradeSel.filter(function(id){return id!==it.id});
     S.stats.upgrades++;
-    var win=Math.random()<0.4;
+    var win=Math.random()<UPG_CHANCE;
     if(win){
      var pool=ALL.filter(function(x){return x.v>=it.v*1.8&&x.v<=it.v*3.2});
      if(!pool.length)pool=ALL.filter(function(x){return x.v>it.v});
@@ -901,11 +907,34 @@ $('#btnPromo').addEventListener('click',function(){
  var code=($('#promoInput').value||'').trim().toUpperCase();
  if(!code){toast('Введи промокод');return}
  if(S.promo[code]){toast('Этот промокод уже использован');return}
- if(!PROMOS[code]){toast('Такого промокода нет или он больше не действует');return}
- S.promo[code]=true;addCoins(PROMOS[code]);S.xp+=10;
- save();renderTop();renderProfile();$('#promoInput').value='';
- sfxWin(false);
- toast('Промокод активирован: +'+PROMOS[code]+' монет!');
+ function grant(amount,label){
+  S.promo[code]=true;addCoins(amount);S.xp+=10;
+  save();renderTop();renderProfile();$('#promoInput').value='';
+  sfxWin(false);
+  toast('Промокод активирован: +'+amount+' монет'+(label?' ('+label+')':'')+'!');
+ }
+ if(PROMOS[code]){grant(PROMOS[code],'встроенный');return}
+ if(cloudReady){
+  db.collection('promos').doc(code).get().then(function(doc){
+   if(!doc||!doc.exists||!doc.data()||!doc.data().active){toast('Такого промокода нет или он больше не действует');return}
+   var d=doc.data(),uses=d.uses||0;
+   if(uses>0){
+    db.runTransaction(function(t){
+     return t.get(db.collection('promousage').doc(code)).then(function(sd){
+      var c=sd.exists?(sd.data().c||0):0;
+      if(c>=uses)return -1;
+      t.set(db.collection('promousage').doc(code),{c:c+1});
+      return 0;
+     });
+    }).then(function(res){
+     if(res===-1){toast('Лимит активаций исчерпан');return}
+     grant(d.amount||0,'из админки');
+    }).catch(function(){toast('Не удалось проверить промокод — нет связи с облаком')});
+   }else{grant(d.amount||0,'из админки')}
+  }).catch(function(){toast('Не удалось проверить промокод — нет связи с облаком')});
+  return;
+ }
+ toast('Такого промокода нет или он больше не действует');
 });
 $('#promoInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnPromo').click()});
 
@@ -983,46 +1012,221 @@ for(var i=0;i<navBtns.length;i++){
 }
 
 /* ---------- облако (Firebase, опционально) ---------- */
-var db=null,cloudReady=false;
+var db=null,cloudReady=false,USER=null,MAIL=localStorage.getItem('gb_mail')||'',menuTimer=null;
 function initCloud(){
- if(typeof firebaseConfig==='undefined'||!firebaseConfig.apiKey)return;
+ if(typeof firebaseConfig==='undefined'||!firebaseConfig.apiKey){accUI();return;}
  var s1=document.createElement('script');
  s1.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
  s1.onload=function(){
   var s2=document.createElement('script');
-  s2.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+  s2.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
   s2.onload=function(){
-   try{
-    firebase.initializeApp(firebaseConfig);
-    db=firebase.firestore();
-    cloudReady=true;cloudPull();
-    renderProfile();
-   }catch(e){}
+   var s3=document.createElement('script');
+   s3.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+   s3.onload=function(){
+    try{
+     firebase.initializeApp(firebaseConfig);
+     db=firebase.firestore();
+     firebase.auth().onAuthStateChanged(function(u){
+      if(!u){try{firebase.auth().signInAnonymously()}catch(e){}return}
+      USER=u;cloudReady=true;
+      if(u.isAnonymous){
+       if(S.uid!==u.uid){S.uid=u.uid;save();}
+      }else{
+       MAIL=u.email||MAIL;localStorage.setItem('gb_mail',MAIL);
+       if(S.uid!==u.uid){S=def();S.uid=u.uid;localSave();}
+      }
+      accUI();renderAll();
+      cloudPull(!u.isAnonymous);
+      cloudLoadConfig();cloudPullTicker();cloudPullBanner();
+      setInterval(cloudPullTicker,60000);setInterval(cloudPullBanner,60000);
+      if(!u.email&&!localStorage.getItem('gb_guest')&&!menuTimer)menuTimer=setTimeout(function(){if(!USER||!USER.email)openAuth('menu')},600);
+     });
+    }catch(e){accUI()}
+   };
+   document.head.appendChild(s3);
   };
   document.head.appendChild(s2);
  };
  document.head.appendChild(s1);
 }
+function localSave(){try{S.ts=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var pulling=false;
-function cloudPull(){
+function cloudPull(force){
  if(!cloudReady||pulling)return;pulling=true;
  db.collection('users').doc(S.uid).get().then(function(doc){
   pulling=false;
   if(doc&&doc.exists){
    var d=doc.data();
-   if(d&&d.state&&d.ts&&S.coins===0&&S.inv.length===0&&S.stats.cases===0){
+   if(d&&d.state&&(force||(d.ts||0)>(S.ts||0)||(S.coins===0&&S.inv.length===0&&S.stats.cases===0))){
     var d2=def();
     S=Object.assign(d2,d.state);
     for(var k in d2)if(S[k]===undefined)S[k]=d2[k];
-    renderAll();
+    save();renderAll();
+    if(force)toast('Прогресс загружен из облака');
    }
   }
  }).catch(function(){pulling=false});
 }
 function cloudPush(){
  if(!cloudReady)return;
- try{db.collection('users').doc(S.uid).set({ts:Date.now(),state:S})}catch(e){}
+ try{
+  db.collection('users').doc(S.uid).set({ts:Date.now(),nick:S.nick,coins:S.coins,state:S});
+  db.collection('refcodes').doc(refCode()).set({owner:S.uid});
+ }catch(e){}
 }
+
+/* ---------- экономика, тикер и баннер из админки ---------- */
+var UPG_CHANCE=0.4;
+function cloudLoadConfig(){
+ if(!cloudReady)return;
+ db.collection('config').doc('economy').get().then(function(doc){
+  if(!doc||!doc.exists)return;
+  var d=doc.data();
+  try{
+   if(d.cases)for(var id in d.cases){for(var i=0;i<CASES.length;i++)if(CASES[i].id===id)CASES[i].price=d.cases[id].price}
+   if(d.sell)for(var r in d.sell)if(RAR[r])RAR[r].sell=d.sell[r];
+   if(d.wheel&&d.wheel.length===8)WHEEL=d.wheel;
+   if(d.upgradeChance!==undefined)UPG_CHANCE=d.upgradeChance;
+   renderAll();
+  }catch(e){}
+ }).catch(function(){});
+}
+function cloudPullBanner(){
+ if(!cloudReady)return;
+ db.collection('config').doc('banner').get().then(function(doc){
+  var box=document.getElementById('bannerBox');
+  if(!doc||!doc.exists||!doc.data()||!doc.data().active){if(box)box.remove();return}
+  var txt=doc.data().text||'';
+  if(!box){
+   box=document.createElement('div');
+   box.id='bannerBox';
+   box.style.cssText='background:linear-gradient(135deg,#7c4dcf,#4da3ff);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;position:relative;z-index:2';
+   var home=document.getElementById('tab-home');
+   home.insertBefore(box,home.firstChild);
+  }
+  box.textContent='\u{1F4E2} '+txt;
+ }).catch(function(){});
+}
+function cloudPullTicker(){
+ if(!cloudReady)return;
+ db.collection('drops').orderBy('ts','desc').limit(10).get().then(function(qs){
+  if(qs.empty)return;
+  var line='';
+  qs.forEach(function(d){
+   var x=d.data();
+   line+='<span class="tick-item"><b>'+esc(x.nick)+'</b> выбил <span class="r-'+x.r+'">'+esc(x.item)+'</span> из '+esc(x['case'])+' \u{1F525}</span>';
+  });
+  var h=line+line;
+  var t1=document.getElementById('tick1'),t2=document.getElementById('tick2');
+  if(t1)t1.innerHTML=h;if(t2)t2.innerHTML=h;
+ }).catch(function(){});
+}
+
+/* ---------- аккаунт: вход и регистрация по почте ---------- */
+function accUI(){
+ var el=$('#accName'),st=$('#accState'),bo=$('#btnAuthOpen'),bl=$('#btnLogout');
+ if(!el||!st||!bo||!bl)return;
+ if(USER&&USER.email){
+  el.textContent=MAIL||USER.email;
+  st.textContent='Вход по почте выполнен — прогресс хранится в облаке и откроется на любом телефоне';
+  bo.hidden=true;bl.hidden=false;
+ }else if(cloudReady){
+  el.textContent='Гость';
+  st.textContent='Гостевой режим: прогресс уже в облаке. Создай аккаунт, чтобы он не потерялся';
+  bo.hidden=false;bl.hidden=true;
+ }else{
+  el.textContent='Гость';
+  st.textContent='Облако не настроено — аккаунт недоступен. Прогресс хранится на этом телефоне';
+  bo.hidden=false;bl.hidden=true;
+ }
+}
+function openAuth(mode){
+ var html='';
+ if(mode==='menu'){
+  html='<h3>Добро пожаловать в Gold Box!</h3><p class="sub">Аккаунт хранит прогресс в облаке: монеты и скины откроются на любом телефоне</p>'
+   +'<button class="btn" id="btnGoReg" style="width:100%;margin-bottom:8px">Создать аккаунт</button>'
+   +'<button class="btn ghost" id="btnGoLogin" style="width:100%;margin-bottom:12px">У меня уже есть аккаунт</button>'
+   +'<button class="btn ghost" id="btnGuest" style="width:100%">Играть без регистрации</button>';
+ }else{
+  var isReg=mode==='reg';
+  html='<h3>'+(isReg?'Регистрация':'Вход')+'</h3>'
+   +'<div class="row" style="margin-bottom:8px"><input class="inp" id="regMail" type="email" inputmode="email" autocomplete="email" placeholder="Почта"></div>'
+   +'<div class="row" style="margin-bottom:8px"><input class="inp" id="regPass" type="password" autocomplete="'+(isReg?'new-password':'current-password')+'" placeholder="Пароль"></div>'
+   +(isReg?'<div class="row" style="margin-bottom:8px"><input class="inp" id="regNick" placeholder="Ник в игре" maxlength="16" autocomplete="off" autocapitalize="off"></div>':'')
+   +'<button class="btn" id="btnAuthGo" style="width:100%">'+(isReg?'Создать аккаунт':'Войти')+'</button>'
+   +'<button class="btn ghost" id="btnAuthSwitch" style="width:100%;margin-top:8px">'+(isReg?'У меня уже есть аккаунт':'Создать новый')+'</button>'
+   +'<div class="aerr" id="aerr"></div>';
+ }
+ openModal(html);
+ if(mode==='menu'){
+  $('#btnGoReg').addEventListener('click',function(){openAuth('reg')});
+  $('#btnGoLogin').addEventListener('click',function(){openAuth('login')});
+  $('#btnGuest').addEventListener('click',function(){localStorage.setItem('gb_guest','1');closeModal();toast('Играем без аккаунта — создать можно в профиле')});
+ }else{
+  var act=function(){mode==='reg'?doReg():doLogin()};
+  $('#btnAuthSwitch').addEventListener('click',function(){openAuth(mode==='reg'?'login':'reg')});
+  $('#btnAuthGo').addEventListener('click',act);
+  $('#regPass').addEventListener('keydown',function(e){if(e.key==='Enter')act()});
+  $('#regMail').focus();
+ }
+}
+function aerrBack(txt){var b=$('#btnAuthGo');if(b){b.disabled=false;b.textContent=txt}}
+function aerr(msg){var e=$('#aerr');if(e)e.textContent=msg}
+function authErr(b,txt,e){
+ aerrBack(txt);
+ var c=(e&&e.code)||'';
+ if(c.indexOf('email-already-in-use')>=0)aerr('Эта почта уже зарегистрирована — нажми «Войти»');
+ else if(c.indexOf('invalid-email')>=0)aerr('Почта выглядит неправильно — проверь её');
+ else if(c.indexOf('weak-password')>=0)aerr('Пароль слишком короткий — минимум 6 символов');
+ else if(c.indexOf('user-not-found')>=0)aerr('Нет аккаунта с такой почтой — нужна регистрация');
+ else if(c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0)aerr('Неверный пароль');
+ else if(c.indexOf('too-many-requests')>=0)aerr('Слишком много попыток — подожди минуту');
+ else if(c.indexOf('network')>=0)aerr('Нет связи с облаком — проверь интернет');
+ else aerr(c?('Ошибка: '+c):txt.toLowerCase()+' не получилось, попробуй ещё раз');
+}
+function doReg(){
+ var em=($('#regMail').value||'').trim().toLowerCase(),
+     p=$('#regPass').value,
+     n=$('#regNick').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){aerr('Введи почту в формате имя@домен.ру');return}
+ if(p.length<6){aerr('Пароль — минимум 6 символов');return}
+ if(n.length<3){aerr('Ник — минимум 3 символа');return}
+ if(!cloudReady){aerr('Облако ещё подключается, подожди пару секунд');return}
+ var b=$('#btnAuthGo');b.disabled=true;b.textContent='Создаю…';
+ var done=function(u){
+  MAIL=em;localStorage.setItem('gb_mail',MAIL);
+  if(S.nick==='Игрок')S.nick=n;
+  if(S.uid!==u.uid){S.uid=u.uid}
+  save();accUI();closeModal();toast('Аккаунт создан — прогресс привязан! 🎉');
+ };
+ var cur=firebase.auth().currentUser;
+ if(cur&&cur.isAnonymous){
+  cur.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,p)).then(function(u){done(u.user||u)})
+   .catch(function(e){authErr(b,'Создать аккаунт',e)});
+ }else{
+  firebase.auth().createUserWithEmailAndPassword(em,p).then(function(r){done(r.user)})
+   .catch(function(e){authErr(b,'Создать аккаунт',e)});
+ }
+}
+function doLogin(){
+ var em=($('#regMail').value||'').trim().toLowerCase(),p=$('#regPass').value;
+ if(!em||!p){aerr('Введи почту и пароль');return}
+ if(!cloudReady){aerr('Облако ещё подключается, подожди пару секунд');return}
+ var b=$('#btnAuthGo');b.disabled=true;b.textContent='Вхожу…';
+ firebase.auth().signInWithEmailAndPassword(em,p).catch(function(e){authErr(b,'Войти',e)});
+}
+$('#btnAuthOpen').addEventListener('click',function(){openAuth('menu')});
+$('#btnLogout').addEventListener('click',function(){
+ openModal('<h3>Выйти из аккаунта?</h3><p class="sub">Прогресс аккаунта сохранён в облаке и вернётся после входа. На этом телефоне начнётся новый гостевой профиль.</p>'
+  +'<div class="row"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="btnLogoutYes">Выйти</button></div>');
+ $('#btnLogoutYes').addEventListener('click',function(){
+  localStorage.removeItem('gb_mail');MAIL='';
+  if(USER&&USER.email){S=def();localSave();}
+  try{firebase.auth().signOut()}catch(e){}
+  closeModal();toast('Выход выполнен');
+ });
+});
 
 /* ---------- снег ---------- */
 (function(){
@@ -1063,6 +1267,7 @@ rebuildTicker();
 setInterval(rebuildTicker,32000);
 renderAll();
 initCloud();
+if(!MAIL&&!localStorage.getItem('gb_guest'))setTimeout(function(){if(!USER||!USER.email)openAuth('menu')},700);
 setInterval(updateWheelBtn,30000);
 </script>
 </body>
