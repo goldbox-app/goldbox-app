@@ -43,24 +43,27 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 .err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
 .role{color:var(--gold2);font-size:13px;margin:-6px 0 12px}
 
+.pill{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:10px 0;width:64px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+.pill:active{transform:scale(.97)}
+.pill.add{color:var(--ok);border-color:rgba(55,214,122,.35)}
+.pill.sub{color:var(--bad);border-color:rgba(255,84,112,.35)}
+.pill.zero{color:var(--gold2);border-color:rgba(245,179,1,.45)}
+.pill.ok{width:auto;padding:10px 12px;font-size:14px;color:var(--ok);border-color:rgba(55,214,122,.35)}
+.pill.danger2{width:auto;padding:10px 12px;font-size:14px;color:var(--bad);border-color:rgba(255,84,112,.35)}
+.prow2{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.prow2 .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prow2 .l1 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow2 .l1 .co{color:var(--gold2);font-weight:700;white-space:nowrap}
+.prow2 .l2{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin:4px 0 8px;flex-wrap:wrap}
+.prow2 .l3{display:flex;gap:8px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(4,8,20,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:420px}
+.mbox h3{font-size:18px;margin-bottom:6px}
+.mbox .msub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.mbox #mInp{font-size:24px;text-align:center;padding:14px}
+.mbox .mhint{color:var(--mut);font-size:12px;margin:8px 0 0}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:var(--mut);font-size:18px;padding:4px;line-height:1}
 .pwrap{position:relative}
-.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font-size:20px;padding:10px;cursor:pointer;font-family:inherit}
-.pwrap .inp{padding-right:48px}
-.opbtn{width:46px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
-.opbtn:active{transform:scale(.94)}
-.opbtn.plus{color:var(--ok);border-color:rgba(55,214,122,.4)}
-.opbtn.minus{color:var(--bad);border-color:rgba(255,84,112,.4)}
-.opbtn.zero{color:var(--gold2);border-color:rgba(245,179,1,.45)}
-.ops{display:flex;gap:6px;margin-left:auto}
-.overlay{position:fixed;inset:0;background:rgba(5,8,18,.72);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
-.overlay.show{display:flex}
-.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:420px}
-.mbox h3{font-size:17px;margin-bottom:6px}
-.mbox .cur{color:var(--mut);font-size:13px;margin-bottom:10px}
-.mbox .inp{font-size:22px;padding:14px;text-align:center}
-.mrow{display:flex;gap:8px;margin-top:12px}
-.mrow .btn{flex:1}
-.btn.ghost2{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -73,7 +76,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
     <h2>Вход администратора</h2>
     <p class="sub">Почта и пароль от твоего аккаунта в приложении. Доступ получают только почты из списков админов и модераторов.</p>
     <input class="inp" id="mailInput" type="email" placeholder="Почта" autocomplete="email">
-    <div class="pwrap" style="margin-top:8px"><input class="inp" id="passInput" type="password" placeholder="Пароль" style="margin:0"><button class="eye" id="eyeBtn" type="button" title="Показать пароль">👁</button></div>
+    <div class="pwrap" style="margin-top:8px"><input class="inp" id="passInput" type="password" placeholder="Пароль"><button class="eye" id="btnEye" type="button" title="Показать пароль">👁</button></div>
     <button class="btn" id="btnLogin" style="margin-top:12px">Войти</button>
     <div class="err" id="loginErr"></div>
     <div class="warn">Если только что включил вход по почте в Firebase — подожди минуту. Забыл пароль: в Firebase Console → Аутентификация → Пользователи можно сбросить.</div>
@@ -94,6 +97,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
     <button class="tabbtn active" data-pane="p-eco">Экономика</button>
     <button class="tabbtn" data-pane="p-promo">Промокоды</button>
     <button class="tabbtn" data-pane="p-banner">Рассылка</button>
+    <button class="tabbtn" data-pane="p-reqs">Заявки</button>
     <button class="tabbtn" data-pane="p-users">Игроки</button>
     <button class="tabbtn" data-pane="p-mods" id="modsTab">Модераторы</button>
   </div>
@@ -139,7 +143,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
       <h2>Добавить промокод</h2>
       <div class="row">
         <input class="inp" id="npCode" placeholder="КОД" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
-        <input class="inp" id="npAmount" type="number" placeholder="Монет" style="width:100px">
+        <input class="inp" id="npAmount" type="number" placeholder="Сумма G" style="width:100px">
         <input class="inp" id="npUses" type="number" placeholder="Лимит" style="width:84px" title="Сколько раз можно активировать. 0 = без лимита">
         <button class="btn small" id="btnPromoAdd">Создать</button>
       </div>
@@ -152,7 +156,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
     <div class="card">
       <h2>Рассылка всем игрокам</h2>
       <p class="sub">Текст сообщения (покажется в приложении в виде баннера)</p>
-      <textarea class="inp" id="bannerText" rows="3" placeholder="Например: Привет! С наступающим Новым годом! Плюс 1000 монет по коду NEWYEAR"></textarea>
+      <textarea class="inp" id="bannerText" rows="3" placeholder="Например: Привет! С наступающим Новым годом! Плюс 1000 G по коду NEWYEAR"></textarea>
       <div class="row" style="margin-top:10px">
         <label class="check" style="margin:0"><input type="checkbox" id="bannerActive"> Баннер активен?</label>
         <input class="inp" id="bannerSince" type="date" style="width:auto" title="Показывать с даты (необязательно)">
@@ -160,6 +164,15 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
       <button class="btn" id="btnBannerSave" style="margin-top:12px">Опубликовать / выключить</button>
       <div class="okmsg" id="banMsg">Сохранено ✓</div>
       <p class="sub" style="margin-top:8px">Баннер видят все игроки при следующем запуске приложения. Так работает «рассылка» без push-уведомлений.</p>
+    </div>
+  </div>
+
+  <div class="pane" id="p-reqs">
+    <div class="card">
+      <h2>Заявки на вывод</h2>
+      <p class="sub">Игрок пишет свой SO2 ID и сумму. Одобришь — G спишется у него сама, и отправишь голду в игре по его ID.</p>
+      <div id="reqList"></div>
+      <button class="btn small ghost" id="btnReqsReload" style="margin-top:8px">Обновить</button>
     </div>
   </div>
 
@@ -195,26 +208,25 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
   </div>
 </div>
 </main>
-
-<div class="overlay" id="mOverlay">
+<div class="modal" id="modal">
   <div class="mbox">
-    <h3 id="mTitle">Начислить монеты</h3>
-    <div class="cur" id="mSub"></div>
-    <div id="mAmountWrap"><input class="inp" id="mAmount" type="number" inputmode="numeric" min="1" placeholder="Сколько монет"></div>
-    <div class="mrow">
-      <button class="btn ghost2" id="mCancel">Отмена</button>
-      <button class="btn" id="mApply">Начислить</button>
+    <h3 id="mTitle"></h3>
+    <div class="msub" id="mSub"></div>
+    <div id="mInpWrap"><input class="inp" id="mInp" type="number" inputmode="numeric" placeholder="0"></div>
+    <p class="mhint" id="mHint"></p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="mOk" style="flex:1">ОК</button>
+      <button class="btn small ghost" id="mCancel">Отмена</button>
     </div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script src="js/firebase-config.js"></script>
 <script>
 'use strict';
 var $=function(s){return document.querySelector(s)};
-var db=null,auth=null,ready=false,ROLE='',AUTO_DONE=false;
+var db=null,auth=null,ready=false,ROLE='';
 var MANUAL=null;
 try{MANUAL=JSON.parse(localStorage.getItem('gb_admin_cfg')||'null')}catch(e){MANUAL=null}
 var CFG=(typeof firebaseConfig!=='undefined')?firebaseConfig:MANUAL;
@@ -239,7 +251,7 @@ function loadScripts(){
      firebase.initializeApp(CFG);
      db=firebase.firestore();auth=firebase.auth();ready=true;
      $('#loginErr').textContent='';
-     firebase.auth().onAuthStateChanged(function(u){if(u){if(!AUTO_DONE){AUTO_DONE=true;checkAccess(u.email)}}else showGate()});
+     firebase.auth().onAuthStateChanged(function(u){if(!u){localStorage.removeItem('gb_admin_remember');showGate();return}if(localStorage.getItem('gb_admin_remember')==='1'){checkAccess(u.email)}else{showGate()}});
     }catch(e){$('#loginErr').textContent='Ошибка подключения: '+e.message}
    };
    document.head.appendChild(s3);
@@ -258,6 +270,7 @@ $('#btnLogin').addEventListener('click',function(){
  var b=$('#btnLogin');b.disabled=true;b.textContent='Вхожу…';$('#loginErr').textContent='';
  auth.signInWithEmailAndPassword(em,p).then(function(r){
   b.disabled=false;b.textContent='Войти';
+  localStorage.setItem('gb_admin_remember','1');
   return checkAccess(r.user.email);
  }).catch(function(e){
   b.disabled=false;b.textContent='Войти';
@@ -269,6 +282,7 @@ $('#btnLogin').addEventListener('click',function(){
  });
 });
 $('#passInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnLogin').click()});
+$('#btnEye').addEventListener('click',function(){var p=$('#passInput');var show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'🙈':'👁'});
 
 function checkAccess(email){
  var calls=0,role='';
@@ -290,7 +304,7 @@ function openPanel(){
  $('#roleLine').textContent=ROLE==='admin'?'Ты админ — доступ ко всему':'Ты модератор — экономика и монеты скрыты';
  $('#modsTab').style.display=ROLE==='admin'?'':'none';
  if(ROLE!=='admin'){document.querySelector('[data-pane="p-eco"]').style.display='none';document.querySelector('[data-pane="p-eco"]').classList.remove('active');document.querySelector('[data-pane="p-promo"]').click()}
- loadEco();loadPromos();loadUsers();loadBanner();if(ROLE==='admin')loadMods();
+ loadEco();loadPromos();loadReqs();loadUsers();loadBanner();if(ROLE==='admin')loadMods();
 }
 
 /* вкладки */
@@ -340,7 +354,7 @@ function loadPromos(){
    var d=doc.data();
    var row=document.createElement('div');
    row.className='itemrow';
-   row.innerHTML='<span class="nm">'+doc.id+'</span><span class="am">+'+(d.amount||0)+'</span><span class="am">'+(d.uses?'осталось '+d.uses:'без лимита')+'</span><button class="btn small danger" data-del="'+doc.id+'">Удалить</button>';
+   row.innerHTML='<span class="nm">'+doc.id+'</span><span class="am">+'+(d.amount||0)+' G</span><span class="am">'+(d.uses?'осталось '+d.uses:'без лимита')+'</span><button class="btn small danger" data-del="'+doc.id+'">Удалить</button>';
    box.appendChild(row);
   });
  }).catch(function(){showToast('Не удалось загрузить промокоды')});
@@ -350,7 +364,7 @@ $('#btnPromoAdd').addEventListener('click',function(){
  var amount=+$('#npAmount').value||0;
  var uses=+$('#npUses').value||0;
  if(!code){showToast('Введи код');return}
- if(!amount||amount<1){showToast('Введи сумму монет');return}
+ if(!amount||amount<1){showToast('Введи сумму');return}
  db.collection('promos').doc(code).set({amount:amount,active:true,uses:uses}).then(function(){
   $('#npCode').value='';$('#npAmount').value='';$('#npUses').value='';
   showToast('Промокод '+code+' создан');loadPromos();
@@ -386,14 +400,12 @@ function loadUsers(){
    var d=doc.data(),st=d.state||{};
    var nick=d.nick||st.nick||'Игрок';
    if(q&&nick.toLowerCase().indexOf(q)<0)return;
+   var so2=st.so2Id||d.so2Id||'';
    var row=document.createElement('div');
-   row.className='prow';
-   var ops=ROLE==='admin'?'<span class="ops">'
-    +'<button class="opbtn plus" data-op="+" data-uid="'+doc.id+'" data-nk="'+nick+'">+</button>'
-    +'<button class="opbtn minus" data-op="-" data-uid="'+doc.id+'" data-nk="'+nick+'">−</button>'
-    +'<button class="opbtn zero" data-op="0" data-uid="'+doc.id+'" data-nk="'+nick+'">0</button>'
-    +'</span>':'';
-   row.innerHTML='<span class="nm">'+nick+'</span><span class="co">'+(st.coins||0)+' 🪙</span><span class="am" style="font-size:11px;color:var(--mut);white-space:nowrap">'+(d.ts?new Date(d.ts).toLocaleDateString():'')+'</span>'+ops;
+   row.className='prow2';
+   row.innerHTML='<div class="l1"><span class="nm">'+nick+'</span><span class="co">'+(st.coins||0)+' G</span></div>'
+    +'<div class="l2"><span class="am">SO2 ID: '+(so2||'—')+'</span><span class="am">'+(d.ts?new Date(d.ts).toLocaleDateString():'')+'</span></div>'
+    +(ROLE==='admin'?'<div class="l3"><button class="pill add" data-op="add" data-uid="'+doc.id+'">+</button><button class="pill sub" data-op="sub" data-uid="'+doc.id+'">−</button><button class="pill zero" data-op="zero" data-uid="'+doc.id+'">0</button></div>':'');
    box.appendChild(row);
   });
  }).catch(function(){showToast('Не удалось загрузить игроков')});
@@ -401,6 +413,98 @@ function loadUsers(){
 $('#btnUsersReload').addEventListener('click',loadUsers);
 $('#userSearch').addEventListener('input',loadUsers);
 
+/* окно начисления / списания / обнуления */
+var MOP='',MUID='';
+function openModal(op,uid,nick,coins){
+ MOP=op;MUID=uid;
+ var t=$('#mTitle'),sub=$('#mSub');
+ if(op==='add'){t.textContent='Начислить G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Введи, сколько G начислить игроку'}
+ if(op==='sub'){t.textContent='Списать G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Больше баланса списать нельзя — в минус не уйдёт'}
+ if(op==='zero'){t.textContent='Обнулить аккаунт «'+nick+'»?';sub.textContent='Баланс станет 0 G';$('#mHint').textContent='Сумму лучше запомнить — обратно не вернуть'}
+ $('#mInp').value='';$('#mOk').disabled=false;
+ $('#mInpWrap').style.display=(op==='zero')?'none':'block';
+ $('#modal').style.display='flex';
+ setTimeout(function(){if(op!=='zero')$('#mInp').focus()},50);
+}
+$('#mInp').addEventListener('keydown',function(e){if(e.key==='Enter')$('#mOk').click()});
+$('#mCancel').addEventListener('click',function(){$('#modal').style.display='none'});
+$('#modal').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
+$('#mOk').addEventListener('click',function(){
+ var n=(MOP==='zero')?0:Math.floor(+$('#mInp').value||0);
+ if(MOP!=='zero'&&!n){showToast('Введи сумму');return}
+ var btn=this;btn.disabled=true;
+ db.collection('users').doc(MUID).get().then(function(doc){
+  if(!doc||!doc.exists){btn.disabled=false;$('#modal').style.display='none';showToast('Игрок не найден');return}
+  var st=doc.data().state||{};var was=st.coins||0;var now=was;
+  if(MOP==='add')now=was+n;
+  if(MOP==='sub')now=Math.max(0,was-n);
+  if(MOP==='zero')now=0;
+  st.coins=now;
+  return db.collection('users').doc(MUID).set({ts:Date.now(),nick:st.nick||'Игрок',coins:now,state:st}).then(function(){
+   btn.disabled=false;$('#modal').style.display='none';
+   showToast((MOP==='add'?'Начислено: ':'Списано: ')+'было '+was+', стало '+now);
+   loadUsers();
+  });
+ }).catch(function(e){
+  btn.disabled=false;
+  if(MOP==='zero'){
+   /* запасной путь: мягкое обновление полей */
+   db.collection('users').doc(MUID).update({'state.coins':0,coins:0,ts:Date.now()}).then(function(){
+    $('#modal').style.display='none';showToast('Обнулено: стало 0');loadUsers();
+   }).catch(function(e2){showToast('Ошибка записи: '+((e2&&e2.code)||'permission-denied'))});
+  } else {
+   $('#modal').style.display='none';
+   showToast('Ошибка записи: '+((e&&e.code)||''));
+  }
+ });
+});
+$('#userList').addEventListener('click',function(e){
+ var b=e.target.closest('[data-op]');if(!b)return;
+ var uid=b.getAttribute('data-uid'),op=b.getAttribute('data-op');
+ var nm=b.closest('.prow2');var nick=nm?nm.querySelector('.nm').textContent:'Игрок';
+ var coins=nm?parseInt((nm.querySelector('.co').textContent||'0'),10)||0:0;
+ openModal(op,uid,nick,coins);
+});
+
+/* заявки на вывод */
+function loadReqs(){
+ db.collection('requests').get().then(function(qs){
+  var box=$('#reqList');box.innerHTML='';
+  var arr=[];
+  qs.forEach(function(doc){var d=doc.data();if(d&&d.status==='new')arr.push({id:doc.id,d:d})});
+  if(!arr.length){box.innerHTML='<p class="sub" style="margin:0">Новых заявок нет</p>';return}
+  arr.sort(function(a,b){return (b.d.ts||0)-(a.d.ts||0)});
+  arr.forEach(function(r){
+   var d=r.d;
+   var row=document.createElement('div');
+   row.className='prow2';
+   row.innerHTML='<div class="l1"><span class="nm">'+(d.nick||'Игрок')+'</span><span class="co">'+(d.amount||0)+' G</span></div>'
+    +'<div class="l2"><span class="am">SO2 ID: '+(d.so2Id||'—')+'</span><span class="am">'+(d.ts?new Date(d.ts).toLocaleString():'')+'</span></div>'
+    +'<div class="l3"><button class="pill ok" data-appr="'+r.id+'">Одобрить</button><button class="pill danger2" data-rej="'+r.id+'">Отклонить</button></div>';
+   box.appendChild(row);
+  });
+ }).catch(function(){showToast('Не удалось загрузить заявки')});
+}
+$('#btnReqsReload').addEventListener('click',loadReqs);
+$('#reqList').addEventListener('click',function(e){
+ var a=e.target.closest('[data-appr]'),r=e.target.closest('[data-rej]');
+ if(!a&&!r)return;
+ var id=a?a.getAttribute('data-appr'):r.getAttribute('data-rej');
+ var approve=!!a;
+ db.collection('requests').doc(id).get().then(function(doc){
+  if(!doc||!doc.exists){showToast('Заявка не найдена');return}
+  var d=doc.data();
+  if(!approve)return db.collection('requests').doc(id).update({status:'rejected',doneTs:Date.now()}).then(function(){showToast('Заявка отклонена');loadReqs()});
+  return db.collection('users').doc(d.uid).get().then(function(ud){
+   if(!ud||!ud.exists){showToast('Игрок не найден');return}
+   var st=ud.data().state||{};var was=st.coins||0;var now=Math.max(0,was-(d.amount||0));
+   st.coins=now;
+   return db.collection('users').doc(d.uid).set({ts:Date.now(),nick:st.nick||'Игрок',coins:now,state:st});
+  }).then(function(){
+   return db.collection('requests').doc(id).update({status:'done',doneTs:Date.now()});
+  }).then(function(){showToast('Одобрено — G списана у игрока');loadReqs()});
+ }).catch(function(){showToast('Не удалось обработать заявку')});
+});
 
 /* модераторы */
 function loadMods(){
@@ -433,7 +537,7 @@ $('#modList').addEventListener('click',function(e){
  }).then(function(){showToast('Убран');loadMods()});
 });
 
-$('#btnExit').addEventListener('click',function(){if(auth)auth.signOut();ROLE='';showGate()});
+$('#btnExit').addEventListener('click',function(){if(auth)auth.signOut();localStorage.removeItem('gb_admin_remember');ROLE='';showGate()});
 
 $('#btnCfg').addEventListener('click',function(){
  var apiKey=$('#cfgApiKey').value.trim(),projectId=$('#cfgProject').value.trim(),appId=$('#cfgAppId').value.trim();
@@ -442,57 +546,6 @@ $('#btnCfg').addEventListener('click',function(){
  CFG={apiKey:apiKey,authDomain:projectId+'.firebaseapp.com',projectId:projectId,storageBucket:projectId+'.appspot.com',appId:appId};
  localStorage.setItem('gb_admin_cfg',JSON.stringify(CFG));
  showGate();loadScripts();
-});
-
-/* кнопки +/−/0 */
-var MOP='',MUID='',MNICK='',CUR=0;
-$('#userList').addEventListener('click',function(e){
- var b=e.target.closest('.opbtn');if(!b)return;
- MOP=b.getAttribute('data-op');MUID=b.getAttribute('data-uid');MNICK=b.getAttribute('data-nk')||'Игрок';
- $('#mSub').textContent='Игрок: '+MNICK;
- if(MOP==='0'){
-  $('#mAmountWrap').style.display='none';
-  $('#mTitle').textContent='Обнуление аккаунта';
-  $('#mSub').textContent='Обнулить аккаунт «'+MNICK+'»? Баланс станет 0. Отменить нельзя будет сразу после подтверждения — подумай пару секунд.';
-  $('#mApply').textContent='Да, обнулить';
- }else{
-  $('#mAmountWrap').style.display='block';
-  $('#mTitle').textContent=(MOP==='+')?'Начислить монеты':'Списать монеты';
-  $('#mSub').textContent='Игрок: '+MNICK+(MOP==='-'?' (не уйдёт в минус)':'');
-  $('#mAmount').value='';
-  $('#mApply').textContent=(MOP==='+')?'Начислить':'Списать';
- }
- $('#mOverlay').classList.add('show');
- if(MOP!=='0')setTimeout(function(){$('#mAmount').focus()},60);
-});
-$('#mCancel').addEventListener('click',function(){$('#mOverlay').classList.remove('show')});
-$('#mOverlay').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')});
-$('#mAmount').addEventListener('keydown',function(e){if(e.key==='Enter')$('#mApply').click()});
-$('#mApply').addEventListener('click',function(){
- if(!ready){showToast('Облако ещё подключается');return}
- var n=+($('#mAmount').value||0);
- if(MOP!=='0'&&(!n||n<1)){showToast('Введи сумму больше нуля');return}
- var bb=$('#mApply');bb.disabled=true;bb.textContent='Применяю…';
- function fin(msg){bb.disabled=false;bb.textContent=(MOP==='+')?'Начислить':(MOP==='-'?'Списать':'Да, обнулить');$('#mOverlay').classList.remove('show');showToast(msg);loadUsers()}
- db.collection('users').doc(MUID).get().then(function(doc){
-  if(!doc||!doc.exists){fin('Игрок не найден');return}
-  var st=doc.data().state||{};var was=st.coins||0;
-  var now=was;
-  if(MOP==='+')now=was+n;
-  else if(MOP==='-')now=Math.max(0,was-n);
-  else now=0;
-  st.coins=now;
-  return db.collection('users').doc(MUID).set({ts:Date.now(),nick:st.nick||MNICK,coins:now,state:st}).then(function(){
-   fin(MOP==='0'?('Баланс «'+MNICK+'» обнулён'):(MOP==='-'?('Списано '+n+' — было '+was+', стало '+now):('Начислено '+n+' — было '+was+', стало '+now)));
-  });
- }).catch(function(err){fin('Ошибка: '+(err&&err.code||'не удалось записать в облако'))});
-});
-
-
-$('#eyeBtn').addEventListener('click',function(){
- var p=$('#passInput');
- if(p.type==='password'){p.type='text';this.textContent='🙈'}
- else{p.type='password';this.textContent='👁'}
 });
 
 loadScripts();

@@ -15,7 +15,7 @@ body{background:radial-gradient(1200px 500px at 50% -10%,#152146 0%,var(--bg) 60
 .nick b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvl{font-size:12px;color:var(--gold)}
 .titletag{font-size:11px;color:var(--mut)}
-.balance{margin-left:auto;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:12px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.balance{margin-left:auto;background:linear-gradient(180deg,#241d0c,#16120a);border:2px solid #a8761c;padding:4px 14px 4px 4px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:700;color:#ffe9a8;white-space:nowrap}
 .garland{display:flex;justify-content:center;gap:16px;padding:8px 0 0;position:relative;z-index:2;background:transparent}
 .bulb{width:8px;height:8px;border-radius:50%;animation:tw 2.2s infinite}
 .bulb:nth-child(odd){transform:translateY(3px)}
@@ -150,6 +150,18 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 #tab-cases,#tab-inv,.nav-btn[data-tab="tab-cases"],.nav-btn[data-tab="tab-inv"],#questList,#tab-home .ticker{display:none!important}
 .eye{flex:0 0 auto;width:48px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--mut);font-size:18px;cursor:pointer;padding:0}
 .eye:active{transform:scale(.96)}
+.gcoin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffe9a8,#f5b301 55%,#b06d00);color:#5a3a00;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5);flex-shrink:0}
+.prof-head{display:flex;gap:12px;align-items:center}
+.prof-ava{width:64px;height:64px;font-size:28px}
+.prof-main{flex:1;min-width:0}
+.prof-nick{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.prof-mail{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.prof-lvl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.prof-lvl span:first-child{color:var(--bad);font-weight:700}
+.prof-lvl span:last-child{color:var(--mut)}
+.expbar{height:8px;margin-bottom:10px}
+.prof-bal{text-align:center;font-size:16px;margin-top:6px}
+.goldtxt{color:var(--gold2);font-weight:700}
 </style>
 </head>
 <body>
@@ -158,15 +170,15 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 <header class="topbar">
   <div class="avatar" id="avatar">Г</div>
   <div class="nick"><b id="nickEl">Игрок</b><span class="titletag" id="titleEl"></span><span class="lvl" id="lvlEl">Уровень 1</span></div>
-  <div class="balance"><span id="balanceEl">0</span> 🪙</div>
+  <div class="balance"><span class="gcoin">G</span><span id="balanceEl">0</span></div>
 </header>
 <div class="garland" id="garland"></div>
 <main>
   <section class="tab active" id="tab-home">
     <div class="card">
       <h2>Копилка</h2>
-      <div class="coins-big"><span id="coinsBig">0</span> монет</div>
-      <p class="sub">Копи монеты и открывай кейсы</p>
+      <div class="coins-big"><span id="coinsBig">0</span> <span class="gcoin" style="width:30px;height:30px;font-size:16px;display:inline-grid;vertical-align:middle;margin-left:4px">G</span></div>
+      <p class="sub">Копи голду и открывай кейсы</p>
     </div>
     <div class="ticker"><span class="tick-label">LIVE</span><div class="ticker-track" id="tick1"></div></div>
     <div class="card">
@@ -186,7 +198,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 
   <section class="tab" id="tab-cases">
     <h1 class="h1">Кейсы</h1>
-    <p class="sub">Открывай кейсы за монеты и собирай коллекцию скинов</p>
+    <p class="sub">Открывай кейсы за G и собирай коллекцию скинов</p>
     <div class="card">
       <h2>Кейс-баттл 1×1</h2>
       <p class="sub">Ты и соперник открываете одинаковый кейс. Чей скин дороже — забирает оба! Плата: 2 цены кейса (за обоих).</p>
@@ -241,53 +253,43 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
   <section class="tab" id="tab-prof">
     <h1 class="h1">Профиль</h1>
     <div class="card">
-      <h2>Никнейм</h2>
+      <div class="prof-head">
+        <div class="avatar prof-ava" id="profAva">Г</div>
+        <div class="prof-main">
+          <b class="prof-nick" id="profNick">Игрок</b>
+          <span class="prof-mail" id="accName">Гость</span>
+          <div class="prof-lvl"><span>УР.<b id="profLvl">0</b></span><span id="profXp">0 / 4 XP</span></div>
+          <div class="qbar expbar"><div id="profXpBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="prof-bal">Баланс: <span class="goldtxt">G <span id="profCoins">0</span></span></div>
+    </div>
+    <div class="card">
+      <h2>Сменить никнейм</h2>
+      <div class="row"><input class="inp" id="nickInput" maxlength="16"><button class="btn small" id="btnNick">СОХРАНИТЬ</button></div>
+      <p class="sub" style="margin:12px 0 4px">SO2 ID — твой ID из игры Standoff 2, нужен для вывода голды</p>
+      <div class="row"><input class="inp" id="so2Input" placeholder="ID из игры" inputmode="numeric" maxlength="20"><button class="btn small" id="btnSo2">СОХРАНИТЬ</button></div>
+    </div>
+    <div class="card">
+      <h2>Пополнение и вывод</h2>
       <div class="row">
-        <input class="inp" id="nickInput" maxlength="16">
-        <button class="btn small" id="btnNick">Сохранить</button>
+        <button class="btn" id="btnDeposit" style="flex:1">ПОПОЛНЕНИЕ</button>
+        <button class="btn purp" id="btnWithdraw" style="flex:1">ВЫВОД</button>
       </div>
+      <p class="sub" id="accState" style="margin:10px 0 0">…</p>
     </div>
     <div class="card">
-      <h2>Внешний вид</h2>
-      <p class="sub">Рамки аватарки — можно купить за монеты</p>
-      <div class="style-chips" id="styleChips"></div>
-      <p class="sub" style="margin-top:22px">Титулы — за собранные коллекции и достижения</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" id="titleChips"></div>
+      <h2>Заявки на вывод</h2>
+      <div id="myReqs"><p class="sub" style="margin:0">Заявок пока нет</p></div>
     </div>
-    <div class="card">
-      <h2>Приведи друга</h2>
-      <p class="sub">Твой код. Друг вводит его — вы оба получаете монеты (облачная связка появится вместе с синхронизацией)</p>
-      <div class="row">
-        <input class="inp" id="myCode" readonly>
-        <button class="btn small ghost" id="btnCopyCode">Копировать</button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <input class="inp" id="refInput" placeholder="Код друга" autocomplete="off" autocapitalize="characters">
-        <button class="btn small" id="btnRef">Ввести</button>
-      </div>
-      <p class="sub" id="refInfo" style="margin-top:8px"></p>
-    </div>
-    <div class="card">
-      <h2>Статистика</h2>
-      <div class="stat" id="statsBox"></div>
-    </div>
-    <div class="card">
-      <h2>Аккаунт</h2>
-      <div class="stat" style="margin-bottom:6px"><div class="st"><span>Аккаунт</span><b id="accName">Гость</b></div></div>
-      <p class="sub" id="accState" style="margin:0 0 10px">Без аккаунта: прогресс только на этом телефоне</p>
-      <div class="row">
-        <button class="btn small" id="btnAuthOpen">Войти / Регистрация</button>
-        <button class="btn small ghost danger" id="btnLogout" hidden>Выйти</button>
-      </div>
-    </div>
-    <button class="btn ghost danger" id="btnReset">Сбросить прогресс</button>
+    <button class="btn ghost danger" id="btnLogout" hidden>Выйти</button>
   </section>
-</main>
+  </main>
 
 <nav class="bottomnav">
   <button class="nav-btn active" data-tab="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button>
-  <button class="nav-btn" data-tab="tab-cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Кейсы</span></button>
-  <button class="nav-btn" data-tab="tab-inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V4a4 4 0 0 1 8 0v2"/><path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 13h14"/></svg><span>Инвентарь</span></button>
+  <button class="nav-btn" data-tab="tab-cases" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Кейсы</span></button>
+  <button class="nav-btn" data-tab="tab-inv" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V4a4 4 0 0 1 8 0v2"/><path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 13h14"/></svg><span>Инвентарь</span></button>
   <button class="nav-btn" data-tab="tab-quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Квесты</span></button>
   <button class="nav-btn" data-tab="tab-prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Профиль</span></button>
 </nav>
@@ -300,7 +302,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var KEY='gb_state_v1';
-var CHECKIN=[100,200,300,400,600,800,1500];
+var CHECKIN=[2,4,8,16,32,64,'GIFT'];
 var WHEEL=[50,250,100,1000,75,500,100,2000];
 var WHEEL_CD=4*3600*1000;
 var PROMOS={START:500,GOLD:2500,SEREGA:1000};
@@ -359,7 +361,7 @@ function def(){return{coins:0,xp:0,streak:0,lastCheckin:'',lastWheel:0,nick:'И�
  stats:{cases:0,spins:0,checkins:0,sells:0,upgrades:0,trades:0,battles:0,battleWins:0},
  quests:{date:'',cases:0,sells:0,spins:0,claimed:[]},
  levelNext:2,levelClaimed:[],titles:[],title:'',style:0,styles:[0],
- refUsed:{},refActive:false,refOpenCount:0,refGifted:false}}
+ refUsed:{},refActive:false,refOpenCount:0,refGifted:false,so2Id:''}}
 var S=null;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
  var d=def();
@@ -408,17 +410,18 @@ function renderStreak(){
  var html='';
  for(var i=1;i<=7;i++){
   var cls='day'+(i<=done?' done':'')+(S.lastCheckin!==today&&i===done+1?' now':'');
-  html+='<div class="'+cls+'">День '+i+'<b>'+CHECKIN[i-1]+'</b></div>';
+  var lbl=(CHECKIN[i-1]==='GIFT')?'\u{1F381}':(CHECKIN[i-1]+' G');
+   html+='<div class="'+cls+'">День '+i+'<b>'+lbl+'</b></div>';
  }
  $('#streak').innerHTML=html;
  var btn=$('#btnCheckin');
  if(S.lastCheckin===today){btn.disabled=true;btn.textContent='Уже получено сегодня'}
- else{btn.disabled=false;btn.textContent='Забрать награду ('+CHECKIN[Math.min(done,6)]+')'}
+ else{var nx=CHECKIN[Math.min(done,6)];btn.disabled=false;btn.textContent=(nx==='GIFT')?'Забрать подарок \u{1F381}':'Забрать награду ('+nx+' G)'}
 }
 function renderWheel(){
  var lg='';
  for(var i=0;i<4;i++){
-  lg+='<div><b>'+WHEEL[i*2]+'</b>или '+WHEEL[i*2+1]+' монет</div>';
+  lg+='<div><b>'+WHEEL[i*2]+'</b>или '+WHEEL[i*2+1]+' G</div>';
  }
  $('#wheelLegend').innerHTML=lg;
  var svg='<svg viewBox="0 0 200 200">';
@@ -460,7 +463,7 @@ function renderCases(){
   chips+='<span class="chip r-common">+ ещё '+(c.items.length-4)+' предмета</span>';
   html+='<div class="case-card"><div class="case-top">'
    +'<div class="case-ico" style="background:linear-gradient(135deg,'+c.color+'33,'+c.color+'11)"><svg viewBox="0 0 24 24" fill="none" stroke="'+c.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="snowflake">❄</span></div>'
-   +'<div><div class="case-name">'+c.name+'</div><div class="case-price">'+c.price+' монет за открытие</div></div></div>'
+   +'<div><div class="case-name">'+c.name+'</div><div class="case-price">'+c.price+' G за открытие</div></div></div>'
    +'<div class="case-items">'+chips+'</div>'
    +'<button class="btn" data-case="'+c.id+'">Открыть за '+c.price+'</button></div>';
  }
@@ -470,7 +473,7 @@ function renderBattle(){
  var html='';
  for(var i=0;i<CASES.length;i++){
   var c=CASES[i];
-  html+='<button class="btn small ghost" style="flex:1;font-size:12px;padding:10px 4px" data-battle="'+c.id+'">'+c.name.split(' ')[0]+'<br><span class="r-'+c.items[0].r+'">'+(c.price*2)+' 🪙</span></button>';
+  html+='<button class="btn small ghost" style="flex:1;font-size:12px;padding:10px 4px" data-battle="'+c.id+'">'+c.name.split(' ')[0]+'<br><span class="r-'+c.items[0].r+'">'+(c.price*2)+' G</span></button>';
  }
  $('#battleBtns').innerHTML=html;
 }
@@ -483,7 +486,7 @@ function renderInv(){
  for(var i=0;i<S.inv.length;i++){
   var it=S.inv[i],r=RAR[it.r];
   var sel=S.tradeSel.indexOf(it.id)>=0?' sel':'';
-  html+='<div class="inv-item b-'+it.r+sel+'" data-inv="'+i+'"><div class="iname r-'+it.r+'">'+esc(it.n)+'</div><div class="ival">'+it.v+' 🪙</div><div class="r-'+it.r+'" style="font-size:11px">'+r.n+'</div></div>';
+  html+='<div class="inv-item b-'+it.r+sel+'" data-inv="'+i+'"><div class="iname r-'+it.r+'">'+esc(it.n)+'</div><div class="ival">'+it.v+' G</div><div class="r-'+it.r+'" style="font-size:11px">'+r.n+'</div></div>';
  }
  g.innerHTML=html;
  renderTrade();
@@ -536,7 +539,7 @@ function renderQuests(){
  for(var i=0;i<QUESTS.length;i++){
   var q=QUESTS[i],p=Math.min(S.quests[q.key],q.need),done=p>=q.need,claimed=S.quests.claimed.indexOf(q.id)>=0;
   html+='<div class="quest"><div class="qt"><span>'+q.n+'</span><span>'+p+'/'+q.need+'</span></div>'
-   +'<div class="qr">Награда: +'+q.coin+' монет, +'+q.xp+' опыта</div>'
+   +'<div class="qr">Награда: +'+q.coin+' G, +'+q.xp+' опыта</div>'
    +'<div class="qbar"><div style="width:'+Math.round(p/q.need*100)+'%"></div></div>'
    +(claimed?'<button class="btn ghost" disabled style="margin-top:10px">Получено ✓</button>':(done?'<button class="btn" data-claim="'+q.id+'" style="margin-top:10px">Забрать награду</button>':''))
    +'</div>';
@@ -550,47 +553,44 @@ function renderQuests(){
  $('#xpBar').style.width=pct+'%';
  var nxt=S.levelNext,rew=LEVEL_REW[nxt];
  var rwTxt='—';
- if(rew)rwTxt=(rew[0]==='case'?'Бесплатный кейс: '+CASES.find(function(c){return c.id===rew[1]}).name:'+'+rew[0]+' монет')+' на '+nxt+' уровне';
+ if(rew)rwTxt=(rew[0]==='case'?'Бесплатный кейс: '+CASES.find(function(c){return c.id===rew[1]}).name:'+'+rew[0]+' G')+' на '+nxt+' уровне';
  $('#nextRew').textContent=rwTxt;
  var rl='';
  for(var k in LEVEL_REW){
   var r=LEVEL_REW[k],got=S.levelClaimed.indexOf(+k)>=0;
-  rl+='<span class="chip '+(got?'r-legend':'r-common')+'" style="margin:2px">'+k+' lvl: '+(r[0]==='case'?'кейс':'+'+r[0]+' 🪙')+(got?' ✓':'')+'</span>';
+  rl+='<span class="chip '+(got?'r-legend':'r-common')+'" style="margin:2px">'+k+' lvl: '+(r[0]==='case'?'кейс':'+'+r[0]+' G')+(got?' ✓':'')+'</span>';
  }
  $('#rewList').innerHTML=rl;
 }
 function renderProfile(){
+ var nl=level(),prevXp=(nl-1)*(nl-1)*4,nextXp=nl*nl*4;
+ var pc=Math.min(100,Math.round((S.xp-prevXp)/(nextXp-prevXp)*100));
  $('#nickInput').value=S.nick;
- $('#myCode').value=refCode();
- var st=S.stats;
- $('#statsBox').innerHTML=
-  '<div class="st"><span>Уровень</span><span>'+level()+'</span></div>'
-  +'<div class="st"><span>Опыт</span><span>'+(S.xp||0)+'</span></div>'
-  +'<div class="st"><span>Кейсов открыто</span><span>'+(st.cases||0)+'</span></div>'
-  +'<div class="st"><span>Вращений колеса</span><span>'+(st.spins||0)+'</span></div>'
-  +'<div class="st"><span>Ежедневных входов</span><span>'+(st.checkins||0)+'</span></div>'
-  +'<div class="st"><span>Продано предметов</span><span>'+(st.sells||0)+'</span></div>'
-  +'<div class="st"><span>Апгрейдов</span><span>'+(st.upgrades||0)+'</span></div>'
-  +'<div class="st"><span>Обменов</span><span>'+(st.trades||0)+'</span></div>'
-  +'<div class="st"><span>Баттлов / побед</span><span>'+(st.battles||0)+' / '+(st.battleWins||0)+'</span></div>';
- // стили
- var sc='';
- for(var i=0;i<STYLES.length;i++){
-  var owned=S.styles.indexOf(i)>=0,pr=STYLE_PRICES[i];
-  sc+='<div class="style-chip'+(S.style===i?' sel':'')+'" style="background:'+STYLES[i]+'" data-style="'+i+'">'+(owned?'':'<span class="pr">'+pr+' 🪙</span>')+'</div>';
- }
- $('#styleChips').innerHTML=sc;
- // титулы
- var tc='<span class="title-chip'+(S.title?'':' sel')+'" data-title="">Без титула</span>';
- for(var j=0;j<S.titles.length;j++){
-  var t=S.titles[j];
-  tc+='<span class="title-chip'+(S.title===t?' sel':'')+'" data-title="'+esc(t)+'">'+esc(t)+'</span>';
- }
- if(!S.titles.length)tc+='<span class="title-chip" style="cursor:default">Собери коллекцию, чтобы получить титул</span>';
- $('#titleChips').innerHTML=tc;
- $('#refInfo').textContent=S.refActive?(S.refGifted?'Бонус друга получен':'Открыто кейсов по бонусу: '+S.refOpenCount+'/5 — на 5-м получишь подарок!'):'Введи код друга и получи 200 монет';
- var cs=$('#cloudState');
- if(cs)cs.textContent=cloudReady?'Подключена — прогресс сохраняется в облако':'Не настроена — прогресс хранится на этом телефоне';
+ $('#so2Input').value=S.so2Id||'';
+ var pa=$('#profAva');pa.textContent=(S.nick||'?').charAt(0).toUpperCase();pa.style.background=STYLES[S.style||0];
+ $('#profNick').textContent=S.nick;
+ $('#profLvl').textContent=nl;
+ $('#profXp').textContent=S.xp+' / '+nextXp+' XP';
+ $('#profXpBar').style.width=pc+'%';
+ $('#profCoins').textContent=S.coins;
+ loadMyReqs();
+}
+function loadMyReqs(){
+ var box=$('#myReqs');if(!box)return;
+ if(!cloudReady){box.innerHTML='<p class="sub" style="margin:0">Облако не подключено</p>';return}
+ db.collection('requests').where('uid','==',S.uid).get().then(function(qs){
+  var rows=[];
+  qs.forEach(function(d){var x=d.data();rows.push({t:x.ts||0,st:x.status||'new',a:x.amount||0})});
+  rows.sort(function(a2,b2){return b2.t-a2.t});
+  if(!rows.length){box.innerHTML='<p class="sub" style="margin:0">Заявок пока нет</p>';return}
+  var html='';
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i];
+   var st=r.st==='done'?'<span style="color:var(--ok)">Одобрена</span>':(r.st==='rejected'?'<span style="color:var(--bad)">Отклонена</span>':'<span style="color:var(--gold2)">На рассмотрении</span>');
+   html+='<div class="st"><span>Вывод '+r.a+' G</span><span>'+st+'</span></div>';
+  }
+  box.innerHTML=html;
+ }).catch(function(){box.innerHTML='<p class="sub" style="margin:0">Заявок пока нет</p>'});
 }
 function renderAll(){renderTop();renderStreak();renderWheel();renderCases();renderBattle();renderInv();renderColl();renderQuests();renderProfile()}
 
@@ -644,7 +644,7 @@ function checkLevel(){
   if(rew&&S.levelClaimed.indexOf(S.levelNext)<0){
    S.levelClaimed.push(S.levelNext);
    if(rew[0]==='case'){freeQueue.push(rew[1]);toast('Уровень '+S.levelNext+'! Жми «Забрать» — бесплатный кейс 🎁')}
-   else{addCoins(rew[0]);toast('Уровень '+S.levelNext+'! +'+rew[0]+' монет 🎉')}
+   else{addCoins(rew[0]);toast('Уровень '+S.levelNext+'! +'+rew[0]+' G 🎉')}
    if(S.levelNext>=10&&S.titles.indexOf(TITLES.lvl10)<0)S.titles.push(TITLES.lvl10);
    sfxWin(false);
   }
@@ -668,9 +668,17 @@ $('#btnCheckin').addEventListener('click',function(){
  S.streak=(S.lastCheckin===yesterdayKey())?Math.min(S.streak+1,7):1;
  var reward=CHECKIN[S.streak-1];
  S.lastCheckin=today;S.stats.checkins++;S.xp+=15;
- addCoins(reward);save();renderAll();
- sfxWin(false);
- toast('Награда дня '+S.streak+': +'+reward+' монет!');
+ if(reward==='GIFT'){
+  var pool=[100,150,250,400,600];
+  reward=pool[Math.floor(Math.random()*pool.length)];
+  addCoins(reward);save();renderAll();
+  sfxWin(true);
+  openModal('<h3>\u{1F381} Загадочный подарок!</h3><p class="sub">В коробке что-то шевелится… Трясём…</p><div class="result-big"><div class="rname r-legend">Вот это да!</div><div class="rval">+'+reward+' G</div></div><button class="btn" onclick="closeModal()">Забрать</button>');
+ }else{
+  addCoins(reward);save();renderAll();
+  sfxWin(false);
+  toast('Награда дня '+S.streak+': +'+reward+' G!');
+ }
 });
 
 /* ---------- колесо ---------- */
@@ -693,7 +701,7 @@ $('#btnWheel').addEventListener('click',function(){
   addCoins(WHEEL[i]);save();renderTop();renderQuests();updateWheelBtn();
   spinBusy=false;
   if(WHEEL[i]>=1000){juice('epic')}else{sfxCoin()}
-  openModal('<h3>Колесо фортуны</h3><div class="result-big"><div class="rname r-legend">Выигрыш!</div><div class="rval">+'+WHEEL[i]+' монет</div></div><button class="btn" onclick="closeModal()">Забрать</button>');
+  openModal('<h3>Колесо фортуны</h3><div class="result-big"><div class="rname r-legend">Выигрыш!</div><div class="rval">+'+WHEEL[i]+' G</div></div><button class="btn" onclick="closeModal()">Забрать</button>');
  },4600);
 });
 
@@ -702,7 +710,7 @@ $('#caseList').addEventListener('click',function(e){
  var b=e.target.closest('[data-case]');if(!b)return;
  var c=null;for(var i=0;i<CASES.length;i++)if(CASES[i].id===b.getAttribute('data-case'))c=CASES[i];
  if(!c)return;
- if(S.coins<c.price){toast('Не хватает монет: нужно ещё '+(c.price-S.coins));return}
+ if(S.coins<c.price){toast('Не хватает G: нужно ещё '+(c.price-S.coins));return}
  S.coins-=c.price;S.stats.cases++;S.xp+=20;questBump('cases',1);
  refBump();
  var won=pick(c.items);
@@ -735,7 +743,7 @@ function openReel(c,forced){
   clearInterval(tk);
   var sell=Math.round(won.v*RAR[won.r].sell);
   var r=$('#caseResult');if(r)r.hidden=false;
-  r.innerHTML='<div class="rname r-'+won.r+'">'+esc(won.n)+'</div><div class="rval">'+won.v+' монет</div><div class="rtag r-'+won.r+'">'+RAR[won.r].n+'</div>'
+  r.innerHTML='<div class="rname r-'+won.r+'">'+esc(won.n)+'</div><div class="rval">'+won.v+' G</div><div class="rtag r-'+won.r+'">'+RAR[won.r].n+'</div>'
    +'<div class="row" style="margin-top:12px"><button class="btn ghost" id="btnKeep">В инвентарь</button><button class="btn" id="btnSell">Продать за '+sell+'</button></div>';
   juice(won.r);
   pushRealDrop(S.nick,won,c.name);
@@ -749,7 +757,7 @@ function openReel(c,forced){
    S.seen[won.n]=(S.seen[won.n]||0)+1;
    checkTitles();
    addCoins(sell);S.stats.sells++;S.xp+=5;questBump('sells',1);
-   save();renderTop();renderColl();renderQuests();closeModal();toast('Продано за '+sell+' монет');
+   save();renderTop();renderColl();renderQuests();closeModal();toast('Продано за '+sell+' G');
   });
  },4700);
 }
@@ -760,7 +768,7 @@ $('#battleBtns').addEventListener('click',function(e){
  var c=null;for(var i=0;i<CASES.length;i++)if(CASES[i].id===b.getAttribute('data-battle'))c=CASES[i];
  if(!c)return;
  var cost=c.price*2;
- if(S.coins<cost){toast('Нужно '+cost+' монет: у тебя '+S.coins);return}
+ if(S.coins<cost){toast('Нужно '+cost+' G: у тебя '+S.coins);return}
  S.coins-=cost;S.stats.battles++;S.xp+=30;questBump('cases',1);refBump();
  save();renderTop();renderQuests();
  var mine=pick(c.items),foe=pick(c.items);
@@ -771,12 +779,12 @@ $('#battleBtns').addEventListener('click',function(e){
   +'<div class="vs-cell" id="vsFoe"><div class="vt">Соперник</div><div class="vv" id="vsFoeV">…</div></div>'
   +'</div><div class="result-big" id="vsRes" hidden></div>');
  var t1=setTimeout(function(){
-  $('#vsMeV').innerHTML='<span class="r-'+mine.r+'">'+esc(mine.n)+'</span><br>'+mine.v+' 🪙';
+  $('#vsMeV').innerHTML='<span class="r-'+mine.r+'">'+esc(mine.n)+'</span><br>'+mine.v+' G';
   $('#vsMe').style.borderColor=RAR[mine.r].c;
   sfxTick();
  },1100);
  var t2=setTimeout(function(){
-  $('#vsFoeV').innerHTML='<span class="r-'+foe.r+'">'+esc(foe.n)+'</span><br>'+foe.v+' 🪙';
+  $('#vsFoeV').innerHTML='<span class="r-'+foe.r+'">'+esc(foe.n)+'</span><br>'+foe.v+' G';
   $('#vsFoe').style.borderColor=RAR[foe.r].c;
   sfxTick();
  },2300);
@@ -796,14 +804,14 @@ $('#battleBtns').addEventListener('click',function(e){
    });
    $('#vsSell').addEventListener('click',function(){
     addCoins(sellSum);S.stats.sells+=2;S.xp+=5;questBump('sells',2);
-    save();renderTop();renderQuests();closeModal();toast('Продано за '+sellSum+' монет');
+    save();renderTop();renderQuests();closeModal();toast('Продано за '+sellSum+' G');
    });
   }else if(foe.v>mine.v){
    res.innerHTML='<div class="rname" style="color:var(--bad)">Поражение</div><div class="rval" style="color:var(--mut)">Соперник забрал оба скина. Реванш?</div>'
     +'<button class="btn ghost" style="margin-top:12px" onclick="closeModal()">Закрыть</button>';
    sfxFail();
   }else{
-   // ничья — монеты за кейсы возвращаем наполовину
+   // ничья — G за кейсы возвращаем наполовину
    addCoins(cost);save();renderTop();
    res.innerHTML='<div class="rname">Ничья!</div><div class="rval" style="color:var(--mut)">Ставка возвращена</div><button class="btn ghost" style="margin-top:12px" onclick="closeModal()">Ок</button>';
    sfxCoin();
@@ -819,14 +827,14 @@ $('#invGrid').addEventListener('click',function(e){
  var it=S.inv[i];if(!it)return;
  var sell=Math.round(it.v*RAR[it.r].sell);
  var inTrade=S.tradeSel.indexOf(it.id)>=0;
- openModal('<h3>'+esc(it.n)+'</h3><div class="result-big"><div class="rname r-'+it.r+'">'+esc(it.n)+'</div><div class="rval">'+it.v+' монет</div><div class="rtag r-'+it.r+'">'+RAR[it.r].n+' · продажа за '+sell+' монет</div></div>'
+ openModal('<h3>'+esc(it.n)+'</h3><div class="result-big"><div class="rname r-'+it.r+'">'+esc(it.n)+'</div><div class="rval">'+it.v+' G</div><div class="rtag r-'+it.r+'">'+RAR[it.r].n+' · продажа за '+sell+' G</div></div>'
   +'<div class="row" style="margin-top:12px"><button class="btn ghost" id="btnSellInv">Продать</button><button class="btn blue" id="btnUpInv">'+(it.r==='legend'?'Макс. уровень':'Апгрейд за '+Math.round(it.v/2))+'</button></div>'
   +'<button class="btn purp" style="margin-top:8px" id="btnTradeInv">'+(inTrade?'Убрать из обмена':'В обмен (Trade-Up)')+'</button>'
   +'<button class="btn ghost" style="margin-top:8px" onclick="closeModal()">Закрыть</button>');
  $('#btnSellInv').addEventListener('click',function(){
   addCoins(sell);S.stats.sells++;S.xp+=5;questBump('sells',1);
   S.tradeSel=S.tradeSel.filter(function(id){return id!==it.id});
-  S.inv.splice(i,1);save();renderTop();renderInv();renderQuests();closeModal();toast('Продано за '+sell+' монет');sfxCoin();
+  S.inv.splice(i,1);save();renderTop();renderInv();renderQuests();closeModal();toast('Продано за '+sell+' G');sfxCoin();
  });
  $('#btnTradeInv').addEventListener('click',function(){
   if(inTrade){S.tradeSel=S.tradeSel.filter(function(id){return id!==it.id})}
@@ -840,9 +848,9 @@ $('#invGrid').addEventListener('click',function(e){
  if(it.r!=='legend'){
   upBtn.addEventListener('click',function(){
    var cost=Math.round(it.v/2);
-   if(S.coins<cost){toast('Не хватает монет на апгрейд: нужно ещё '+(cost-S.coins));closeModal();return}
+   if(S.coins<cost){toast('Не хватает G на апгрейд: нужно ещё '+(cost-S.coins));closeModal();return}
    closeModal();
-   openModal('<h3>Апгрейд</h3><div class="result-big"><div class="rname r-'+it.r+'">'+esc(it.n)+'</div><div class="rval">→ шанс 40% получить предмет в 2–3 раза дороже</div><div class="rtag" style="color:var(--bad)">Ставка: '+esc(it.n)+' + '+cost+' монет. Проиграешь — потеряешь всё</div></div>'
+   openModal('<h3>Апгрейд</h3><div class="result-big"><div class="rname r-'+it.r+'">'+esc(it.n)+'</div><div class="rval">→ шанс 40% получить предмет в 2–3 раза дороже</div><div class="rtag" style="color:var(--bad)">Ставка: '+esc(it.n)+' + '+cost+' G. Проиграешь — потеряешь всё</div></div>'
     +'<button class="btn purp" id="btnUpGo" style="margin-top:12px">Рискнуть!</button><button class="btn ghost" style="margin-top:8px" onclick="closeModal()">Отмена</button>');
    $('#btnUpGo').addEventListener('click',function(){
     S.coins-=cost;S.inv.splice(i,1);S.tradeSel=S.tradeSel.filter(function(id){return id!==it.id});
@@ -857,11 +865,11 @@ $('#invGrid').addEventListener('click',function(e){
      S.seen[got.n]=(S.seen[got.n]||0)+1;checkTitles();
      S.xp+=15;save();renderTop();renderInv();renderColl();renderProfile();
      sfxWin(got.r==='legend');
-     openModal('<h3>Апгрейд удался!</h3><div class="result-big"><div class="rname r-'+got.r+'">'+esc(got.n)+'</div><div class="rval">'+got.v+' монет</div><div class="rtag r-'+got.r+'">'+RAR[got.r].n+'</div></div><button class="btn" style="margin-top:12px" onclick="closeModal()">Забрать</button>');
+     openModal('<h3>Апгрейд удался!</h3><div class="result-big"><div class="rname r-'+got.r+'">'+esc(got.n)+'</div><div class="rval">'+got.v+' G</div><div class="rtag r-'+got.r+'">'+RAR[got.r].n+'</div></div><button class="btn" style="margin-top:12px" onclick="closeModal()">Забрать</button>');
     }else{
      S.xp+=5;save();renderTop();renderInv();renderProfile();
      sfxFail();
-     openModal('<h3>Апгрейд провален</h3><div class="result-big"><div class="rname" style="color:var(--bad)">Увы…</div><div class="rval" style="color:var(--mut)">'+esc(it.n)+' и '+cost+' монет потеряны. Апгрейды — это риск</div></div><button class="btn ghost" style="margin-top:12px" onclick="closeModal()">Ладно</button>');
+     openModal('<h3>Апгрейд провален</h3><div class="result-big"><div class="rname" style="color:var(--bad)">Увы…</div><div class="rval" style="color:var(--mut)">'+esc(it.n)+' и '+cost+' G потеряны. Апгрейды — это риск</div></div><button class="btn ghost" style="margin-top:12px" onclick="closeModal()">Ладно</button>');
     }
    });
   });
@@ -888,7 +896,7 @@ $('#btnTradeGo').addEventListener('click',function(){
  S.tradeSel=[];S.stats.trades++;S.xp+=30;
  checkTitles();save();renderTop();renderInv();renderColl();renderProfile();
  sfxWin(got.r==='legend');
- openModal('<h3>Обмен готов!</h3><div class="result-big"><div class="rname r-'+got.r+'">'+esc(got.n)+'</div><div class="rval">'+got.v+' монет</div><div class="rtag r-'+got.r+'">'+RAR[got.r].n+'</div></div><button class="btn" style="margin-top:12px" onclick="closeModal()">Забрать</button>');
+ openModal('<h3>Обмен готов!</h3><div class="result-big"><div class="rname r-'+got.r+'">'+esc(got.n)+'</div><div class="rval">'+got.v+' G</div><div class="rtag r-'+got.r+'">'+RAR[got.r].n+'</div></div><button class="btn" style="margin-top:12px" onclick="closeModal()">Забрать</button>');
 });
 
 /* ---------- квесты: забрать ---------- */
@@ -903,7 +911,7 @@ $('#questList').addEventListener('click',function(e){
  addCoins(q.coin);S.xp+=q.xp;
  save();renderTop();renderQuests();renderProfile();
  sfxWin(false);
- toast('Квест выполнен: +'+q.coin+' монет, +'+q.xp+' опыта!');
+ toast('Квест выполнен: +'+q.coin+' G, +'+q.xp+' опыта!');
 });
 
 /* ---------- промокоды ---------- */
@@ -915,7 +923,7 @@ $('#btnPromo').addEventListener('click',function(){
   S.promo[code]=true;addCoins(amount);S.xp+=10;
   save();renderTop();renderProfile();$('#promoInput').value='';
   sfxWin(false);
-  toast('Промокод активирован: +'+amount+' монет'+(label?' ('+label+')':'')+'!');
+  toast('Промокод активирован: +'+amount+' G'+(label?' ('+label+')':'')+'!');
  }
  if(PROMOS[code]){grant(PROMOS[code],'встроенный');return}
  if(cloudReady){
@@ -946,70 +954,33 @@ $('#promoInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#b
 $('#btnNick').addEventListener('click',function(){
  var n=($('#nickInput').value||'').trim().slice(0,16);
  if(!n){toast('Ник не может быть пустым');return}
- S.nick=n;save();renderTop();toast('Никнейм обновлён');
+ S.nick=n;save();renderTop();renderProfile();toast('Никнейм обновлён');
 });
-$('#styleChips').addEventListener('click',function(e){
- var t=e.target.closest('[data-style]');if(!t)return;
- var i=+t.getAttribute('data-style');
- if(S.styles.indexOf(i)>=0){S.style=i;save();renderTop();renderProfile();return}
- var pr=STYLE_PRICES[i];
- if(S.coins<pr){toast('Не хватает монет: нужно ещё '+(pr-S.coins));return}
- S.coins-=pr;S.styles.push(i);S.style=i;
- save();renderTop();renderProfile();sfxCoin();
- toast('Новая рамка куплена!');
+$('#btnSo2').addEventListener('click',function(){
+ var v=($('#so2Input').value||'').trim();
+ if(!v){toast('Введи ID из игры Standoff 2');return}
+ S.so2Id=v;save();renderProfile();toast('SO2 ID сохранён');
 });
-$('#titleChips').addEventListener('click',function(e){
- var t=e.target.closest('[data-title]');if(!t)return;
- S.title=t.getAttribute('data-title')||'';
- save();renderTop();renderProfile();
+$('#btnDeposit').addEventListener('click',function(){
+ openModal('<h3>Пополнение</h3><p class="sub">Пополнение откроется в следующем обновлении.</p><button class="btn" style="width:100%" onclick="closeModal()">Понятно</button>');
 });
-$('#btnCopyCode').addEventListener('click',function(){
- var code=refCode();
- try{navigator.clipboard.writeText(code).then(function(){toast('Код скопирован')},function(){toast('Код: '+code)})}catch(e){toast('Код: '+code)}
-});
-$('#btnRef').addEventListener('click',function(){
- var code=($('#refInput').value||'').trim().toUpperCase();
- if(!code){toast('Введи код друга');return}
- if(code===refCode()){toast('Это твой собственный код 🙂');return}
- if(S.refUsed[code]){toast('Этот код уже активирован');return}
- if(!cloudReady){toast('Коды друзей работают после подключения облака — проверь интернет');return}
- db.collection('refcodes').doc(code).get().then(function(doc){
-  if(!doc||!doc.exists||!doc.data().owner){toast('Такого кода нет — попроси друга скопировать код из профиля');return}
-  var owner=doc.data().owner;
-  if(owner===S.uid){toast('Это твой собственный код 🙂');return}
-  S.refUsed[code]=true;
-  if(!S.refActive){S.refActive=true;S.refOpenCount=0}
-  addCoins(200);S.xp+=10;
-  db.collection('users').doc(owner).get().then(function(rd){
-   if(rd&&rd.exists){
-    var rs=rd.data().state||{};
-    rs.coins=(rs.coins||0)+300;rs.xp=(rs.xp||0)+10;
-    db.collection('users').doc(owner).set({ts:Date.now(),nick:rs.nick||'Игрок',coins:rs.coins,state:rs,refCount:(rd.data().refCount||0)+1});
-   }
-  }).catch(function(){});
-  save();renderTop();renderProfile();$('#refInput').value='';
-  sfxWin(false);
-  toast('Код друга активирован: тебе +200, другу +300 монет!');
- }).catch(function(){toast('Не удалось связаться с облаком — проверь интернет')});
-});
-function refBump(){
- if(S.refActive&&!S.refGifted){
-  S.refOpenCount++;
-  if(S.refOpenCount>=5){
-   S.refGifted=true;
-   var pool=ALL.filter(function(x){return x.r==='epic'});
-   var got=pool[Math.floor(Math.random()*pool.length)];
-   S.inv.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:got.n,r:got.r,v:got.v});
-   S.seen[got.n]=(S.seen[got.n]||0)+1;checkTitles();
-   toast('Подарок за друга: '+got.n+'! 🎁');
-  }
- }
-}
-$('#btnReset').addEventListener('click',function(){
- openModal('<h3>Сбросить прогресс?</h3><p class="sub">Монеты, инвентарь и статистика будут удалены безвозвратно.</p>'
-  +'<div class="row"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="btnResetYes">Сбросить</button></div>');
- $('#btnResetYes').addEventListener('click',function(){
-  S=def();save();renderAll();closeModal();toast('Прогресс сброшен');
+$('#btnWithdraw').addEventListener('click',function(){
+ if(!cloudReady){toast('Вывод заработает после подключения облака');return}
+ openModal('<h3>Заявка на вывод</h3><p class="sub">Сумма в G и твой ID из Standoff 2 — после одобрения админ отправит голду в игре.</p>'
+  +'<div class="row" style="margin-bottom:8px"><input class="inp" id="wdAmount" type="number" inputmode="numeric" placeholder="Сумма, G" min="1"></div>'
+  +'<div class="row" style="margin-bottom:8px"><input class="inp" id="wdSo2" value="'+esc(S.so2Id||'')+'" placeholder="SO2 ID" inputmode="numeric" maxlength="20"></div>'
+  +'<button class="btn" id="btnWdGo" style="width:100%">Отправить заявку</button>'
+  +'<button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Отмена</button>');
+ $('#btnWdGo').addEventListener('click',function(){
+  var a=Math.floor(+($('#wdAmount').value||0)),so=($('#wdSo2').value||'').trim();
+  if(!a||a<1){toast('Введи сумму вывода');return}
+  if(!so){toast('Укажи свой SO2 ID — без него голду не отправить');return}
+  if(S.coins<a){toast('На балансе только '+S.coins+' G');return}
+  S.so2Id=so;
+  var b=this;b.disabled=true;b.textContent='Отправляю…';
+  db.collection('requests').add({uid:S.uid,nick:S.nick,so2Id:so,amount:a,status:'new',ts:Date.now()})
+   .then(function(){toast('Заявка отправлена — статус смотри в «Заявках»');save();closeModal();renderProfile()})
+   .catch(function(){b.disabled=false;b.textContent='Отправить заявку';toast('Не вышло — проверь интернет')});
  });
 });
 
@@ -1088,7 +1059,7 @@ function cloudPull(force){
 function cloudPush(){
  if(!cloudReady)return;
  try{
-  db.collection('users').doc(S.uid).set({ts:Date.now(),nick:S.nick,coins:S.coins,state:S});
+  db.collection('users').doc(S.uid).set({ts:Date.now(),nick:S.nick,coins:S.coins,so2Id:S.so2Id||'',state:S});
   db.collection('refcodes').doc(refCode()).set({owner:S.uid});
  }catch(e){}
 }
@@ -1142,26 +1113,26 @@ function cloudPullTicker(){
 
 /* ---------- аккаунт: вход и регистрация по почте ---------- */
 function accUI(){
- var el=$('#accName'),st=$('#accState'),bo=$('#btnAuthOpen'),bl=$('#btnLogout');
- if(!el||!st||!bo||!bl)return;
+ var el=$('#accName'),st=$('#accState'),bl=$('#btnLogout');
+ if(!el||!st||!bl)return;
  if(USER&&USER.email){
   el.textContent=MAIL||USER.email;
   st.textContent='Вход по почте выполнен — прогресс хранится в облаке и откроется на любом телефоне';
-  bo.hidden=true;bl.hidden=false;
+  bl.hidden=false;
  }else if(cloudReady){
   el.textContent='Гость';
-  st.textContent='Гостевой режим: прогресс уже в облаке. Создай аккаунт, чтобы он не потерялся';
-  bo.hidden=false;bl.hidden=true;
+  st.textContent='Гостевой режим: прогресс в облаке. Аккаунт можно создать при следующем запуске приложения';
+  bl.hidden=true;
  }else{
   el.textContent='Гость';
   st.textContent='Облако не настроено — аккаунт недоступен. Прогресс хранится на этом телефоне';
-  bo.hidden=false;bl.hidden=true;
+  bl.hidden=true;
  }
 }
 function openAuth(mode){
  var html='';
  if(mode==='menu'){
-  html='<h3>Добро пожаловать в Gold Box!</h3><p class="sub">Аккаунт хранит прогресс в облаке: монеты и скины откроются на любом телефоне</p>'
+  html='<h3>Добро пожаловать в Gold Box!</h3><p class="sub">Аккаунт хранит прогресс в облаке: G и скины откроются на любом телефоне</p>'
    +'<button class="btn" id="btnGoReg" style="width:100%;margin-bottom:8px">Создать аккаунт</button>'
    +'<button class="btn ghost" id="btnGoLogin" style="width:100%;margin-bottom:12px">У меня уже есть аккаунт</button>'
    +'<button class="btn ghost" id="btnGuest" style="width:100%">Играть без регистрации</button>';
@@ -1211,6 +1182,7 @@ function doReg(){
  if(n.length<3){aerr('Ник — минимум 3 символа');return}
  if(!cloudReady){aerr('Облако ещё подключается, подожди пару секунд');return}
  var b=$('#btnAuthGo');b.disabled=true;b.textContent='Создаю…';
+ setTimeout(function(){var bb=$('#btnAuthGo');if(bb){bb.disabled=false;bb.textContent='Создать аккаунт'}},20000);
  var done=function(u){
   MAIL=em;localStorage.setItem('gb_mail',MAIL);
   if(S.nick==='Игрок')S.nick=n;
@@ -1231,9 +1203,12 @@ function doLogin(){
  if(!em||!p){aerr('Введи почту и пароль');return}
  if(!cloudReady){aerr('Облако ещё подключается, подожди пару секунд');return}
  var b=$('#btnAuthGo');b.disabled=true;b.textContent='Вхожу…';
- firebase.auth().signInWithEmailAndPassword(em,p).catch(function(e){authErr(b,'Войти',e)});
+ firebase.auth().signInWithEmailAndPassword(em,p).then(function(r){
+  MAIL=em;localStorage.setItem('gb_mail',MAIL);
+  closeModal();toast('Вход выполнен! 🎉');
+ }).catch(function(e){authErr(b,'Войти',e)});
+ setTimeout(function(){var bb=$('#btnAuthGo');if(bb){bb.disabled=false;bb.textContent='Войти'}},15000);
 }
-$('#btnAuthOpen').addEventListener('click',function(){openAuth('menu')});
 $('#btnLogout').addEventListener('click',function(){
  openModal('<h3>Выйти из аккаунта?</h3><p class="sub">Прогресс аккаунта сохранён в облаке и вернётся после входа. На этом телефоне начнётся новый гостевой профиль.</p>'
   +'<div class="row"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="btnLogoutYes">Выйти</button></div>');
