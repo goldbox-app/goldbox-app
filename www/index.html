@@ -99,14 +99,6 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .wheel-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .wheel-tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 2px;font-size:12px;color:var(--mut)}
 .wheel-tiles b{display:block;color:var(--gold2);font-size:14px}
-/* страница кейса */
-.cs-ico-big{width:120px;height:120px;margin:6px auto 10px;border-radius:18px;display:grid;place-items:center;position:relative}
-.cs-ico-big img{width:100%;height:100%;object-fit:cover;border-radius:18px}
-.drop-item{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
-.drop-item .dn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drop-item .dv{font-weight:700;white-space:nowrap}
-.drop-item .dch{color:var(--mut);font-size:11px;min-width:56px;text-align:right;white-space:nowrap}
-.case-card[data-view]{cursor:pointer}
 /* тикер */
 .ticker{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 0;margin-bottom:12px;position:relative}
 .ticker::before,.ticker::after{content:'';position:absolute;top:0;bottom:0;width:24px;z-index:2;pointer-events:none}
@@ -155,6 +147,9 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .vs-mid{font-weight:700;color:var(--gold);text-align:center}
 .aerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px;text-align:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
+#tab-cases,#tab-inv,.nav-btn[data-tab="tab-cases"],.nav-btn[data-tab="tab-inv"],#questList,#tab-home .ticker{display:none!important}
+.eye{flex:0 0 auto;width:48px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--mut);font-size:18px;cursor:pointer;padding:0}
+.eye:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -180,7 +175,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
       <div class="streak" id="streak"></div>
       <button class="btn" id="btnCheckin">Забрать награду</button>
     </div>
-    <div class="card">
+    <div class="card" style="display:none">
       <h2>Колесо фортуны</h2>
       <div class="wheel-tiles" id="wheelLegend"></div>
       <div class="wheel-box"><div class="pointer"></div><div id="wheelSvg"></div></div>
@@ -223,9 +218,9 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 
   <section class="tab" id="tab-quest">
     <h1 class="h1">Квесты</h1>
-    <p class="sub">Ежедневные задания — награды обновляются каждый день</p>
+    <p class="sub">Временный режим: промокоды работают, остальное вернём позже</p>
     <div id="questList"></div>
-    <div class="card">
+    <div class="card" style="display:none">
       <h2>Боевой пропуск: уровни</h2>
       <p class="sub">Получай опыт за любые действия. На новых уровнях — награды!</p>
       <div class="progress-line"><span>Опыт</span><span id="xpLine">0</span></div>
@@ -284,11 +279,6 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
         <button class="btn small" id="btnAuthOpen">Войти / Регистрация</button>
         <button class="btn small ghost danger" id="btnLogout" hidden>Выйти</button>
       </div>
-    </div>
-    <div class="card" id="adminCard" hidden>
-      <h2>Админ-панель</h2>
-      <p class="sub">Ты вошёл под админской почтой — отсюда открывается управление игрой</p>
-      <button class="btn blue" id="btnAdminOpen">Открыть админ-панель</button>
     </div>
     <button class="btn ghost danger" id="btnReset">Сбросить прогресс</button>
   </section>
@@ -357,7 +347,7 @@ var QUESTS=[
  {id:'q_sell',n:'Продать 2 предмета',need:2,key:'sells',coin:100,xp:30},
  {id:'q_wheel',n:'Крутить колесо 1 раз',need:1,key:'spins',coin:80,xp:20}
 ];
-var LEVEL_REW={2:[100],3:[150],4:[200],5:[300],7:[600],10:['case','c2'],12:[800],15:['case','c3'],20:[1500]};
+var LEVEL_REW={2:[100],3:[150],4:[200],5:[300],7:[600],10:[800],12:[800],15:[1500],20:[1500]};
 var TITLES={'c1':'Начинающий коллекционер','c2':'Коллекционер','c3':'Хранитель золота','battles5':'Дуэлянт','lvl10':'Ветеран'};
 var STYLES=['linear-gradient(135deg,#f5b301,#c98600)','linear-gradient(135deg,#37d67a,#1f8f4e)','linear-gradient(135deg,#4da3ff,#1f5fb3)','linear-gradient(135deg,#b07cff,#6a3fb3)','linear-gradient(135deg,#ff5470,#b32a4d)','linear-gradient(135deg,#00d4c8,#00807a)'];
 var STYLE_PRICES=[0,300,300,300,300,300];
@@ -468,14 +458,11 @@ function renderCases(){
   var top=c.items.slice(0,4);
   for(var j=0;j<top.length;j++){chips+='<span class="chip r-'+top[j].r+'">'+esc(top[j].n)+'</span>'}
   chips+='<span class="chip r-common">+ ещё '+(c.items.length-4)+' предмета</span>';
-  var ico;
-  if(c.img)ico='<img src="'+esc(c.img)+'" alt="">';
-  else ico='<svg viewBox="0 0 24 24" fill="none" stroke="'+c.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="snowflake">❄</span>';
-  html+='<div class="case-card" data-view="'+c.id+'"><div class="case-top">'
-   +'<div class="case-ico" style="background:linear-gradient(135deg,'+c.color+'33,'+c.color+'11)">'+ico+'</div>'
+  html+='<div class="case-card"><div class="case-top">'
+   +'<div class="case-ico" style="background:linear-gradient(135deg,'+c.color+'33,'+c.color+'11)"><svg viewBox="0 0 24 24" fill="none" stroke="'+c.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="snowflake">❄</span></div>'
    +'<div><div class="case-name">'+c.name+'</div><div class="case-price">'+c.price+' монет за открытие</div></div></div>'
    +'<div class="case-items">'+chips+'</div>'
-   +'<button class="btn" data-view="'+c.id+'">Открыть за '+c.price+'</button></div>';
+   +'<button class="btn" data-case="'+c.id+'">Открыть за '+c.price+'</button></div>';
  }
  $('#caseList').innerHTML=html;
 }
@@ -602,8 +589,6 @@ function renderProfile(){
  if(!S.titles.length)tc+='<span class="title-chip" style="cursor:default">Собери коллекцию, чтобы получить титул</span>';
  $('#titleChips').innerHTML=tc;
  $('#refInfo').textContent=S.refActive?(S.refGifted?'Бонус друга получен':'Открыто кейсов по бонусу: '+S.refOpenCount+'/5 — на 5-м получишь подарок!'):'Введи код друга и получи 200 монет';
- var acard=$('#adminCard');
- if(acard)acard.hidden=!isAdminUser();
  var cs=$('#cloudState');
  if(cs)cs.textContent=cloudReady?'Подключена — прогресс сохраняется в облако':'Не настроена — прогресс хранится на этом телефоне';
 }
@@ -713,43 +698,16 @@ $('#btnWheel').addEventListener('click',function(){
 });
 
 /* ---------- кейсы ---------- */
-function doCaseOpen(c){
+$('#caseList').addEventListener('click',function(e){
+ var b=e.target.closest('[data-case]');if(!b)return;
+ var c=null;for(var i=0;i<CASES.length;i++)if(CASES[i].id===b.getAttribute('data-case'))c=CASES[i];
+ if(!c)return;
  if(S.coins<c.price){toast('Не хватает монет: нужно ещё '+(c.price-S.coins));return}
  S.coins-=c.price;S.stats.cases++;S.xp+=20;questBump('cases',1);
  refBump();
  var won=pick(c.items);
  renderTop();renderQuests();save();
  openReel(c,won);
-}
-function casePct(c,it){
- var tot=0;for(var i=0;i<c.items.length;i++)tot+=c.items[i].w;
- var p=it.w/tot*100;
- return (p>=10?Math.round(p):p.toFixed(1)).toString().replace('.',',')+'%';
-}
-function openCasePage(c){
- var ico;
- if(c.img)ico='<img src="'+esc(c.img)+'" alt="">';
- else ico='<svg viewBox="0 0 24 24" fill="none" stroke="'+c.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="64" height="64"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="snowflake" style="position:absolute;top:6px;right:10px">❄</span>';
- var list='';
- for(var i=0;i<c.items.length;i++){
-  var it=c.items[i];
-  list+='<div class="drop-item b-'+it.r+'"><div class="dn r-'+it.r+'">'+esc(it.n)+'</div><div class="dv r-'+it.r+'">'+it.v+' 🪙</div><div class="dch">Шанс '+casePct(c,it)+'</div></div>';
- }
- openModal('<h3>'+c.name+'</h3>'
-  +'<div class="cs-ico-big" style="background:linear-gradient(135deg,'+c.color+'33,'+c.color+'11)">'+ico+'</div>'
-  +'<p class="sub" style="text-align:center">'+(c.desc||'Содержимое кейса и шансы выпадения')+'</p>'
-  +'<div style="max-height:40vh;overflow:auto;margin:8px 0">'+list+'</div>'
-  +'<button class="btn" id="btnCaseGo">Открыть за '+c.price+'</button>'
-  +'<button class="btn ghost" style="margin-top:8px" onclick="closeModal()">Назад</button>');
- var go=$('#btnCaseGo');
- if(S.coins<c.price){go.disabled=true;go.textContent='Не хватает монет ('+c.price+')'}
- go.addEventListener('click',function(){doCaseOpen(c)});
-}
-$('#caseList').addEventListener('click',function(e){
- var b=e.target.closest('[data-view]');if(!b)return;
- var c=null;for(var i=0;i<CASES.length;i++)if(CASES[i].id===b.getAttribute('data-view'))c=CASES[i];
- if(!c)return;
- openCasePage(c);
 });
 function tileHtml(it){
  return '<div class="tile" style="border-color:'+RAR[it.r].c+'66"><div class="iname r-'+it.r+'">'+esc(it.n)+'</div><div class="ival r-'+it.r+'">'+it.v+'</div></div>';
@@ -959,34 +917,27 @@ $('#btnPromo').addEventListener('click',function(){
   sfxWin(false);
   toast('Промокод активирован: +'+amount+' монет'+(label?' ('+label+')':'')+'!');
  }
+ if(PROMOS[code]){grant(PROMOS[code],'встроенный');return}
  if(cloudReady){
   db.collection('promos').doc(code).get().then(function(doc){
-   if(!doc||!doc.exists||!doc.data()||!doc.data().active){
-    if(PROMOS[code]){grant(PROMOS[code],'встроенный');return}
-    toast('Такого промокода нет или он больше не действует');return;
-   }
+   if(!doc||!doc.exists||!doc.data()||!doc.data().active){toast('Такого промокода нет или он больше не действует');return}
    var d=doc.data(),uses=d.uses||0;
-   var myUid=(USER&&USER.uid)||S.uid||'guest';
-   db.runTransaction(function(t){
-    var ref=db.collection('promousage').doc(code);
-    return t.get(ref).then(function(sd){
-     var dd=sd.exists?sd.data():{};
-     var cnt=dd.c||0,used=dd.used||{};
-     if(used[myUid])return -1;
-     if(uses>0&&cnt>=uses)return -2;
-     var upd={c:cnt+1};upd.used={};upd.used[myUid]=true;
-     t.set(ref,upd,{merge:true});
-     return 0;
-    });
-   }).then(function(res){
-    if(res===-1){toast('Вы уже активировали этот промокод');return}
-    if(res===-2){toast('Лимит активаций исчерпан');return}
-    grant(d.amount||0,'из админки');
-   }).catch(function(){toast('Не удалось проверить промокод — нет связи с облаком')});
+   if(uses>0){
+    db.runTransaction(function(t){
+     return t.get(db.collection('promousage').doc(code)).then(function(sd){
+      var c=sd.exists?(sd.data().c||0):0;
+      if(c>=uses)return -1;
+      t.set(db.collection('promousage').doc(code),{c:c+1});
+      return 0;
+     });
+    }).then(function(res){
+     if(res===-1){toast('Лимит активаций исчерпан');return}
+     grant(d.amount||0,'из админки');
+    }).catch(function(){toast('Не удалось проверить промокод — нет связи с облаком')});
+   }else{grant(d.amount||0,'из админки')}
   }).catch(function(){toast('Не удалось проверить промокод — нет связи с облаком')});
   return;
  }
- if(PROMOS[code]){grant(PROMOS[code],'встроенный');return}
  toast('Такого промокода нет или он больше не действует');
 });
 $('#promoInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnPromo').click()});
@@ -1012,7 +963,6 @@ $('#titleChips').addEventListener('click',function(e){
  S.title=t.getAttribute('data-title')||'';
  save();renderTop();renderProfile();
 });
-var btnAdmin=$('#btnAdminOpen');if(btnAdmin)btnAdmin.addEventListener('click',function(){window.location.href='admin.html'});
 $('#btnCopyCode').addEventListener('click',function(){
  var code=refCode();
  try{navigator.clipboard.writeText(code).then(function(){toast('Код скопирован')},function(){toast('Код: '+code)})}catch(e){toast('Код: '+code)}
@@ -1191,14 +1141,9 @@ function cloudPullTicker(){
 }
 
 /* ---------- аккаунт: вход и регистрация по почте ---------- */
-function isAdminUser(){
- var m=((MAIL||'')||(USER&&USER.email)||'').toLowerCase();
- return m==='standofer228standoff@gmail.com';
-}
 function accUI(){
  var el=$('#accName'),st=$('#accState'),bo=$('#btnAuthOpen'),bl=$('#btnLogout');
  if(!el||!st||!bo||!bl)return;
- var acard=$('#adminCard');if(acard)acard.hidden=!isAdminUser();
  if(USER&&USER.email){
   el.textContent=MAIL||USER.email;
   st.textContent='Вход по почте выполнен — прогресс хранится в облаке и откроется на любом телефоне';
@@ -1224,7 +1169,7 @@ function openAuth(mode){
   var isReg=mode==='reg';
   html='<h3>'+(isReg?'Регистрация':'Вход')+'</h3>'
    +'<div class="row" style="margin-bottom:8px"><input class="inp" id="regMail" type="email" inputmode="email" autocomplete="email" placeholder="Почта"></div>'
-   +'<div class="row" style="margin-bottom:8px"><input class="inp" id="regPass" type="password" autocomplete="'+(isReg?'new-password':'current-password')+'" placeholder="Пароль"></div>'
+   +'<div class="row" style="margin-bottom:8px"><input class="inp" id="regPass" type="password" autocomplete="'+(isReg?'new-password':'current-password')+'" placeholder="Пароль"><button class="eye" id="btnEye" type="button" title="Показать пароль">👁</button></div>'
    +(isReg?'<div class="row" style="margin-bottom:8px"><input class="inp" id="regNick" placeholder="Ник в игре" maxlength="16" autocomplete="off" autocapitalize="off"></div>':'')
    +'<button class="btn" id="btnAuthGo" style="width:100%">'+(isReg?'Создать аккаунт':'Войти')+'</button>'
    +'<button class="btn ghost" id="btnAuthSwitch" style="width:100%;margin-top:8px">'+(isReg?'У меня уже есть аккаунт':'Создать новый')+'</button>'
@@ -1341,6 +1286,16 @@ renderAll();
 initCloud();
 if(!MAIL&&!localStorage.getItem('gb_guest'))setTimeout(function(){if(!USER||!USER.email)openAuth('menu')},700);
 setInterval(updateWheelBtn,30000);
+
+/* глазик: показать/скрыть пароль при входе и регистрации */
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(!t||!t.closest)return;
+ var b=t.closest('#btnEye');
+ if(!b)return;
+ var p=document.getElementById('regPass');
+ if(p)p.type=(p.type==='password')?'text':'password';
+});
 </script>
 </body>
 </html>
