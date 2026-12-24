@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Box — Админка</title>
+<style>
+:root{--bg:#0b1226;--card:#131b2e;--card2:#1b2440;--line:#28365a;--gold:#f5b301;--gold2:#ffd34d;--txt:#e8ecf2;--mut:#8fa0bd;--bad:#ff5470;--ok:#37d67a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1200px 500px at 50% -10%,#152146 0%,var(--bg) 60%);color:var(--txt);font:16px/1.45 "PT Sans",Arial,sans-serif;min-height:100vh;padding:20px 14px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:10px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#f5b301,#e09600);color:#221a00;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{color:var(--bad);border-color:rgba(255,84,112,.4)}
+.btn.small{width:auto;padding:10px 14px}
+.row{display:flex;gap:8px;align-items:center}
+.inp{background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font-size:16px;font-family:inherit;width:100%}
+.inp:focus{outline:2px solid var(--gold);outline-offset:-1px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabbtn{flex:1;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--mut);font-family:inherit;font-size:13px;cursor:pointer}
+.tabbtn.active{color:var(--gold);border-color:var(--gold)}
+.pane{display:none}.pane.active{display:block}
+.pitem{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pitem .nm{flex:1;font-size:14px}
+.pitem .vl{width:110px}
+.okmsg{color:var(--ok);font-size:14px;margin-top:8px;display:none}
+.prow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.prow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.prow .co{color:var(--gold2);font-weight:700;white-space:nowrap}
+.prow .vl{width:86px}
+.itemrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.itemrow .nm{flex:1;font-weight:700}
+.itemrow .am{color:var(--gold2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2635;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:5}
+.warn{color:#ffd34d;font-size:12px;margin-top:8px;line-height:1.4}
+.check{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Gold Box — Админка</h1>
+<p class="sub">Панель управления экономикой. Изменения игроки увидят при следующем запуске приложения</p>
+
+<div id="gate">
+  <div class="card">
+    <h2 style="font-size:17px;margin-bottom:8px">Пароль администратора</h2>
+    <p class="sub">Если пароль ещё не создан — введённый сейчас станет паролем. Запиши его!</p>
+    <div class="row">
+      <input class="inp" id="passInput" type="password" placeholder="Пароль">
+      <button class="btn small" id="btnPass">Войти</button>
+    </div>
+    <div class="warn">Пароль хранится в этом браузере — это простая защита от случайного захода, а не от хакера. Настоящие правила безопасности Firestore подключим следующим шагом.</div>
+  </div>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="tabs">
+    <button class="tabbtn active" data-pane="p-eco">Экономика</button>
+    <button class="tabbtn" data-pane="p-promo">Промокоды</button>
+    <button class="tabbtn" data-pane="p-banner">Рассылка</button>
+    <button class="tabbtn" data-pane="p-users">Игроки</button>
+  </div>
+
+  <div class="pane active" id="p-eco">
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:4px">Цены кейсов</h2>
+      <div class="pitem"><span class="nm">Обычный кейс</span><input class="inp vl" id="c1" type="number"></div>
+      <div class="pitem"><span class="nm">Средний кейс</span><input class="inp vl" id="c2" type="number"></div>
+      <div class="pitem"><span class="nm">Золотой кейс</span><input class="inp vl" id="c3" type="number"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:4px">Процент продажи скинов</h2>
+      <p class="sub" style="margin-bottom:8px">Сколько процентов от стоимости получает игрок при продаже (0–100)</p>
+      <div class="pitem"><span class="nm">Обычные</span><input class="inp vl" id="s-common" type="number"></div>
+      <div class="pitem"><span class="nm">Редкие</span><input class="inp vl" id="s-rare" type="number"></div>
+      <div class="pitem"><span class="nm">Эпические</span><input class="inp vl" id="s-epic" type="number"></div>
+      <div class="pitem"><span class="nm">Легендарные</span><input class="inp vl" id="s-legend" type="number"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:4px">Апгрейд</h2>
+      <div class="pitem"><span class="nm">Шанс успеха, %</span><input class="inp vl" id="upg" type="number"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:4px">Колесо фортуны — 8 призов</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <input class="inp" id="w0" type="number" style="width:64px">
+        <input class="inp" id="w1" type="number" style="width:64px">
+        <input class="inp" id="w2" type="number" style="width:64px">
+        <input class="inp" id="w3" type="number" style="width:64px">
+        <input class="inp" id="w4" type="number" style="width:64px">
+        <input class="inp" id="w5" type="number" style="width:64px">
+        <input class="inp" id="w6" type="number" style="width:64px">
+        <input class="inp" id="w7" type="number" style="width:64px">
+      </div>
+    </div>
+    <button class="btn" id="btnEcoSave">Сохранить экономику</button>
+    <div class="okmsg" id="ecoMsg">Сохранено в облако ✓</div>
+  </div>
+
+  <div class="pane" id="p-promo">
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:8px">Добавить промокод</h2>
+      <div class="row">
+        <input class="inp" id="npCode" placeholder="КОД" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+        <input class="inp" id="npAmount" type="number" placeholder="Монет" style="width:110px">
+        <button class="btn small" id="btnPromoAdd">Создать</button>
+      </div>
+    </div>
+    <div class="card"><h2 style="font-size:17px;margin-bottom:4px">Активные промокоды</h2><div id="promoList"></div></div>
+  </div>
+
+  <div class="pane" id="p-banner">
+    <div class="card">
+      <h2 style="font-size:17px;margin-bottom:8px">Баннер для всех игроков</h2>
+      <p class="sub">Появится на главной странице приложения. Пустой текст = баннер не показывать</p>
+      <input class="inp" id="bannerText" placeholder="Например: Новогодний бонус: промокод NY2027 на +2000 монет!">
+      <label class="check"><input type="checkbox" id="bannerActive"> Показывать баннер</label>
+      <button class="btn" id="btnBannerSave">Сохранить баннер</button>
+      <div class="okmsg" id="banMsg">Сохранено ✓</div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-users">
+    <div class="card"><h2 style="font-size:17px;margin-bottom:4px">Игроки (синхронизированные)</h2><div id="userList"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:8px">
+    <p class="sub" style="margin:0">Изменения применяются у игроков при следующем запуске приложения (не мгновенно).</p>
+  </div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="js/firebase-config.js"></script>
+<script>
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var db=null,ready=false;
+
+function initDb(){
+ var s1=document.createElement('script');
+ s1.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+ s1.onload=function(){
+  var s2=document.createElement('script');
+  s2.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+  s2.onload=function(){
+   try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();ready=true}catch(e){showToast('Ошибка подключения: '+e.message)}
+  };
+  document.head.appendChild(s2);
+ };
+ document.head.appendChild(s1);
+}
+function showToast(msg){var t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},3000)}
+
+/* пароль */
+var PASS_KEY='gb_admin_pass';
+$('#btnPass').addEventListener('click',function(){
+ var p=($('#passInput').value||'').trim();
+ if(!p){showToast('Введи пароль');return}
+ var saved=localStorage.getItem(PASS_KEY);
+ if(saved&&saved!==p){showToast('Неверный пароль');return}
+ if(!saved){localStorage.setItem(PASS_KEY,p);showToast('Пароль создан — запиши его!')}
+ $('#gate').style.display='none';
+ $('#panel').style.display='block';
+ loadEco();loadPromos();loadUsers();loadBanner();
+});
+$('#passInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnPass').click()});
+
+/* вкладки */
+var tabs=document.querySelectorAll('.tabbtn');
+for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){
+ for(var j=0;j<tabs.length;j++)tabs[j].classList.remove('active');
+ document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('active')});
+ this.classList.add('active');
+ document.getElementById(this.getAttribute('data-pane')).classList.add('active');
+});
+
+/* экономика */
+function loadEco(){
+ db.collection('config').doc('economy').get().then(function(doc){
+  var d=(doc&&doc.exists)?doc.data():{};
+  $('#c1').value=(d.cases&&d.cases.c1&&d.cases.c1.price)||500;
+  $('#c2').value=(d.cases&&d.cases.c2&&d.cases.c2.price)||1500;
+  $('#c3').value=(d.cases&&d.cases.c3&&d.cases.c3.price)||5000;
+  $('#s-common').value=Math.round(((d.sell&&d.sell.common)||0.6)*100);
+  $('#s-rare').value=Math.round(((d.sell&&d.sell.rare)||0.65)*100);
+  $('#s-epic').value=Math.round(((d.sell&&d.sell.epic)||0.7)*100);
+  $('#s-legend').value=Math.round(((d.sell&&d.sell.legend)||0.8)*100);
+  $('#upg').value=Math.round(((d.upgradeChance!==undefined)?d.upgradeChance:0.4)*100);
+  var w=d.wheel||[50,250,100,1000,75,500,100,2000];
+  for(var i=0;i<8;i++)$('#w'+i).value=w[i];
+ }).catch(function(e){showToast('Не удалось загрузить экономику')});
+}
+$('#btnEcoSave').addEventListener('click',function(){
+ var data={
+  cases:{c1:{price:+$('#c1').value||500},c2:{price:+$('#c2').value||1500},c3:{price:+$('#c3').value||5000}},
+  sell:{common:(+$('#s-common').value||60)/100,rare:(+$('#s-rare').value||65)/100,epic:(+$('#s-epic').value||70)/100,legend:(+$('#s-legend').value||80)/100},
+  upgradeChance:(+$('#upg').value||40)/100,
+  wheel:[]};
+ for(var i=0;i<8;i++)data.wheel.push(+$('#w'+i).value||0);
+ db.collection('config').doc('economy').set(data).then(function(){
+  $('#ecoMsg').style.display='block';setTimeout(function(){$('#ecoMsg').style.display='none'},2500);
+ }).catch(function(){showToast('Ошибка сохранения')});
+});
+
+/* промокоды */
+function loadPromos(){
+ db.collection('promos').get().then(function(qs){
+  var box=$('#promoList');box.innerHTML='';
+  if(qs.empty){box.innerHTML='<p class="sub" style="margin:0">Пока нет промокодов</p>';return}
+  qs.forEach(function(doc){
+   var d=doc.data();
+   var row=document.createElement('div');
+   row.className='itemrow';
+   row.innerHTML='<span class="nm">'+doc.id+'</span><span class="am">+'+d.amount+'</span><button class="btn small danger" data-del="'+doc.id+'">Удалить</button>';
+   box.appendChild(row);
+  });
+ }).catch(function(){showToast('Не удалось загрузить промокоды')});
+}
+$('#btnPromoAdd').addEventListener('click',function(){
+ var code=($('#npCode').value||'').trim().toUpperCase();
+ var amount=+$('#npAmount').value||0;
+ if(!code){showToast('Введи код');return}
+ if(!amount||amount<1){showToast('Введи сумму монет');return}
+ db.collection('promos').doc(code).set({amount:amount,active:true}).then(function(){
+  $('#npCode').value='';$('#npAmount').value='';
+  showToast('Промокод '+code+' создан');loadPromos();
+ }).catch(function(){showToast('Ошибка создания')});
+});
+$('#promoList').addEventListener('click',function(e){
+ var b=e.target.closest('[data-del]');if(!b)return;
+ db.collection('promos').doc(b.getAttribute('data-del')).delete().then(function(){showToast('Удалён');loadPromos()});
+});
+
+/* баннер */
+function loadBanner(){
+ db.collection('config').doc('banner').get().then(function(doc){
+  var d=(doc&&doc.exists)?doc.data():{};
+  $('#bannerText').value=d.text||'';
+  $('#bannerActive').checked=!!d.active;
+ }).catch(function(){});
+}
+$('#btnBannerSave').addEventListener('click',function(){
+ db.collection('config').doc('banner').set({text:$('#bannerText').value.trim(),active:$('#bannerActive').checked}).then(function(){
+  $('#banMsg').style.display='block';setTimeout(function(){$('#banMsg').style.display='none'},2500);
+ }).catch(function(){showToast('Ошибка сохранения')});
+});
+
+/* игроки */
+function loadUsers(){
+ db.collection('users').orderBy('ts','desc').limit(50).get().then(function(qs){
+  var box=$('#userList');box.innerHTML='';
+  if(qs.empty){box.innerHTML='<p class="sub" style="margin:0">Пока никто не синхронизировался</p>';return}
+  qs.forEach(function(doc){
+   var d=doc.data();
+   var row=document.createElement('div');
+   row.className='prow';
+   row.innerHTML='<span class="nm">'+(d.nick||'Игрок')+'</span><span class="co">'+(d.coins||0)+' 🪙</span><input class="inp vl" type="number" placeholder="+ монет" data-add="'+doc.id+'" style="width:86px;padding:8px;font-size:13px">';
+   box.appendChild(row);
+  });
+ }).catch(function(){showToast('Не удалось загрузить игроков')});
+}
+$('#userList').addEventListener('keydown',function(e){
+ if(e.key!=='Enter')return;
+ var inp=e.target;if(!inp.getAttribute('data-add'))return;
+ var n=+inp.value||0;if(!n)return;
+ var uid=inp.getAttribute('data-add');
+ db.collection('users').doc(uid).get().then(function(doc){
+  if(!doc||!doc.exists)return;
+  var st=doc.data().state||{};st.coins=(st.coins||0)+n;
+  db.collection('users').doc(uid).set({ts:Date.now(),nick:st.nick||'Игрок',coins:st.coins,state:st}).then(function(){inp.value='';showToast('Начислено');loadUsers()});
+ });
+});
+
+initDb();
+</script>
+</body>
+</html>
