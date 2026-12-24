@@ -414,22 +414,31 @@ $('#btnUsersReload').addEventListener('click',loadUsers);
 $('#userSearch').addEventListener('input',loadUsers);
 
 /* окно начисления / списания / обнуления */
-var MOP='',MUID='';
+var MOP='',MUID='',MREQ='';
 function openModal(op,uid,nick,coins){
  MOP=op;MUID=uid;
  var t=$('#mTitle'),sub=$('#mSub');
  if(op==='add'){t.textContent='Начислить G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Введи, сколько G начислить игроку'}
  if(op==='sub'){t.textContent='Списать G — '+nick;sub.textContent='На балансе сейчас: '+coins+' G';$('#mHint').textContent='Больше баланса списать нельзя — в минус не уйдёт'}
  if(op==='zero'){t.textContent='Обнулить аккаунт «'+nick+'»?';sub.textContent='Баланс станет 0 G';$('#mHint').textContent='Сумму лучше запомнить — обратно не вернуть'}
- $('#mInp').value='';$('#mOk').disabled=false;
+ if(op==='rej'){t.textContent='Отклонить заявку — '+nick;sub.textContent='Игрок увидит причину под своей заявкой';$('#mHint').textContent='Напиши причину — например «несовпадение SO2 ID»';$('#mInp').type='text';$('#mInp').placeholder='Причина отклонения';$('#mOk').textContent='Отклонить'}
+ $('#mInp').type='number';$('#mInp').placeholder='0';$('#mInp').value='';$('#mOk').textContent='ОК';$('#mOk').disabled=false;
  $('#mInpWrap').style.display=(op==='zero')?'none':'block';
  $('#modal').style.display='flex';
  setTimeout(function(){if(op!=='zero')$('#mInp').focus()},50);
 }
 $('#mInp').addEventListener('keydown',function(e){if(e.key==='Enter')$('#mOk').click()});
-$('#mCancel').addEventListener('click',function(){$('#modal').style.display='none'});
+$('#mCancel').addEventListener('click',function(){$('#modal').style.display='none';$('#mOk').textContent='ОК';$('#mInp').type='number';$('#mInp').placeholder='0'});
 $('#modal').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
 $('#mOk').addEventListener('click',function(){
+ if(MOP==='rej'){
+  var rs=($('#mInp').value||'').trim();
+  if(!rs){showToast('Напиши причину отклонения');return}
+  var btn=this;btn.disabled=true;
+  db.collection('requests').doc(MREQ).update({status:'rejected',reason:rs,doneTs:Date.now()}).then(function(){
+   btn.disabled=false;$('#modal').style.display='none';showToast('Заявка отклонена');loadReqs();
+  }).catch(function(e){btn.disabled=false;showToast('Ошибка записи: '+((e&&e.code)||'неизвестно'))});
+  return}
  var n=(MOP==='zero')?0:Math.floor(+$('#mInp').value||0);
  if(MOP!=='zero'&&!n){showToast('Введи сумму');return}
  var btn=this;btn.disabled=true;
@@ -494,7 +503,7 @@ $('#reqList').addEventListener('click',function(e){
  db.collection('requests').doc(id).get().then(function(doc){
   if(!doc||!doc.exists){showToast('Заявка не найдена');return}
   var d=doc.data();
-  if(!approve)return db.collection('requests').doc(id).update({status:'rejected',doneTs:Date.now()}).then(function(){showToast('Заявка отклонена');loadReqs()});
+  if(!approve){MOP='rej';MREQ=id;openModal('rej','',d.nick||'Игрок',0);return}
   return db.collection('users').doc(d.uid).get().then(function(ud){
    if(!ud||!ud.exists){showToast('Игрок не найден');return}
    var st=ud.data().state||{};var was=st.coins||0;var now=Math.max(0,was-(d.amount||0));

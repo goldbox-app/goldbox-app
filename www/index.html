@@ -162,6 +162,12 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .expbar{height:8px;margin-bottom:10px}
 .prof-bal{text-align:center;font-size:16px;margin-top:6px}
 .goldtxt{color:var(--gold2);font-weight:700}
+#chatList{max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.cmsg{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.cmsg .cname{color:var(--gold2);font-weight:700;font-size:13px}
+.cmsg .ctime{color:var(--mut,#9aa7bd);font-size:11px;margin-left:8px}
+.cmsg .ctext{margin-top:2px;word-break:break-word}
+.cme{border-color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -250,6 +256,18 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
     </div>
   </section>
 
+  <section class="tab" id="tab-chat">
+    <h1 class="h1">Чат</h1>
+    <div class="card">
+      <p class="sub" style="margin:0 0 8px">Общий чат всех игроков. Сообщение — не чаще одного раза в 15 секунд.</p>
+      <div id="chatList"><p class="sub" style="margin:0">Загружаю чат…</p></div>
+      <div class="row" style="margin-top:10px">
+        <input class="inp" id="chatMsg" maxlength="200" placeholder="Сообщение" autocomplete="off">
+        <button class="btn small" id="btnChatSend">Отправить</button>
+      </div>
+    </div>
+  </section>
+
   <section class="tab" id="tab-prof">
     <h1 class="h1">Профиль</h1>
     <div class="card">
@@ -291,6 +309,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
   <button class="nav-btn" data-tab="tab-cases" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Кейсы</span></button>
   <button class="nav-btn" data-tab="tab-inv" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V4a4 4 0 0 1 8 0v2"/><path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 13h14"/></svg><span>Инвентарь</span></button>
   <button class="nav-btn" data-tab="tab-quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Квесты</span></button>
+  <button class="nav-btn" data-tab="tab-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Чат</span></button>
   <button class="nav-btn" data-tab="tab-prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Профиль</span></button>
 </nav>
 
@@ -580,7 +599,7 @@ function loadMyReqs(){
  if(!cloudReady){box.innerHTML='<p class="sub" style="margin:0">Облако не подключено</p>';return}
  db.collection('requests').where('uid','==',S.uid).get().then(function(qs){
   var rows=[];
-  qs.forEach(function(d){var x=d.data();rows.push({t:x.ts||0,st:x.status||'new',a:x.amount||0})});
+  qs.forEach(function(d){var x=d.data();rows.push({t:x.ts||0,st:x.status||'new',a:x.amount||0,rs:x.reason||''})});
   rows.sort(function(a2,b2){return b2.t-a2.t});
   if(!rows.length){box.innerHTML='<p class="sub" style="margin:0">Заявок пока нет</p>';return}
   var html='';
@@ -588,6 +607,7 @@ function loadMyReqs(){
    var r=rows[i];
    var st=r.st==='done'?'<span style="color:var(--ok)">Одобрена</span>':(r.st==='rejected'?'<span style="color:var(--bad)">Отклонена</span>':'<span style="color:var(--gold2)">На рассмотрении</span>');
    html+='<div class="st"><span>Вывод '+r.a+' G</span><span>'+st+'</span></div>';
+   if(r.st==='rejected'&&r.rs)html+='<div class="sub" style="margin:2px 0 0">Причина: '+esc(r.rs)+'</div>';
   }
   box.innerHTML=html;
  }).catch(function(){box.innerHTML='<p class="sub" style="margin:0">Заявок пока нет</p>'});
@@ -967,13 +987,13 @@ $('#btnDeposit').addEventListener('click',function(){
 $('#btnWithdraw').addEventListener('click',function(){
  if(!cloudReady){toast('Вывод заработает после подключения облака');return}
  openModal('<h3>Заявка на вывод</h3><p class="sub">Сумма в G и твой ID из Standoff 2 — после одобрения админ отправит голду в игре.</p>'
-  +'<div class="row" style="margin-bottom:8px"><input class="inp" id="wdAmount" type="number" inputmode="numeric" placeholder="Сумма, G" min="1"></div>'
+  +'<div class="row" style="margin-bottom:8px"><input class="inp" id="wdAmount" type="number" inputmode="numeric" placeholder="Сумма, G (мин. 10)" min="10"></div>'
   +'<div class="row" style="margin-bottom:8px"><input class="inp" id="wdSo2" value="'+esc(S.so2Id||'')+'" placeholder="SO2 ID" inputmode="numeric" maxlength="20"></div>'
   +'<button class="btn" id="btnWdGo" style="width:100%">Отправить заявку</button>'
   +'<button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Отмена</button>');
  $('#btnWdGo').addEventListener('click',function(){
   var a=Math.floor(+($('#wdAmount').value||0)),so=($('#wdSo2').value||'').trim();
-  if(!a||a<1){toast('Введи сумму вывода');return}
+  if(!a||a<10){toast('Минимум для вывода — 10 G');return}
   if(!so){toast('Укажи свой SO2 ID — без него голду не отправить');return}
   if(S.coins<a){toast('На балансе только '+S.coins+' G');return}
   S.so2Id=so;
@@ -983,6 +1003,38 @@ $('#btnWithdraw').addEventListener('click',function(){
    .catch(function(){b.disabled=false;b.textContent='Отправить заявку';toast('Не вышло — проверь интернет')});
  });
 });
+
+/* ---------- глобальный чат ---------- */
+var chatSub=false,chatTimer=0;
+function startChat(){
+ if(chatSub)return;
+ if(!cloudReady){$('#chatList').innerHTML='<p class="sub" style="margin:0">Облако ещё подключается…</p>';return}
+ chatSub=true;
+ db.collection('chat').orderBy('ts').limit(200).onSnapshot(function(qs){
+  var box=$('#chatList');if(!box)return;
+  var html='';
+  qs.forEach(function(d){
+   var m=d.data()||{};
+   var t=(m.ts||0);var tm='';
+   try{tm=new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}
+   html+='<div class="cmsg'+(m.uid===S.uid?' cme':'')+'"><span class="cname">'+esc(m.nick||'Игрок')+'</span><span class="ctime">'+tm+'</span><div class="ctext">'+esc(m.text||'')+'</div></div>';
+  });
+  box.innerHTML=html||'<p class="sub" style="margin:0">Пока тихо — напиши первым!</p>';
+  box.scrollTop=box.scrollHeight;
+ },function(){chatSub=false;var b=$('#chatList');if(b)b.innerHTML='<p class="sub" style="margin:0">Не удалось загрузить чат — проверь интернет</p>'});
+}
+function sendChatMsg(){
+ var inp=$('#chatMsg'),txt=(inp.value||'').trim();
+ if(!cloudReady){toast('Чат заработает после подключения облака');return}
+ if(!txt){toast('Напиши сообщение');return}
+ if(Date.now()-chatTimer<15000){toast('Не так часто — подожди немного');return}
+ var btn=$('#btnChatSend');btn.disabled=true;btn.textContent='…';
+ db.collection('chat').add({uid:S.uid||'',nick:S.nick||'Игрок',text:txt.slice(0,200),ts:Date.now()})
+  .then(function(){inp.value='';chatTimer=Date.now();btn.disabled=false;btn.textContent='Отправить'})
+  .catch(function(){btn.disabled=false;btn.textContent='Отправить';toast('Не вышло — проверь интернет')});
+}
+document.querySelector('.nav-btn[data-tab="tab-chat"]').addEventListener('click',startChat);
+$('#btnChatSend').addEventListener('click',sendChatMsg);
 
 /* ---------- навигация ---------- */
 var navBtns=document.querySelectorAll('.nav-btn');
