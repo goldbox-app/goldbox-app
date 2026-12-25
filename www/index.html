@@ -79,7 +79,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .nav-btn.active{color:var(--gold)}
 .overlay{position:fixed;inset:0;background:rgba(4,7,14,.85);display:grid;place-items:center;z-index:20;padding:16px}
 .overlay[hidden]{display:none}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:420px;animation:fade .2s ease;position:relative}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:82vh;overflow-y:auto;animation:fade .2s ease;position:relative}
 .xcross{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;padding:6px;line-height:1;z-index:2}
 .modal h3{margin-bottom:10px;font-size:18px}
 .reel-wrap{position:relative;height:112px;overflow:hidden;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
@@ -587,7 +587,7 @@ function renderQuests(){
  $('#rewList').innerHTML=rl;
 }
 function renderProfile(){
- var nl=level(),prevXp=(nl-1)*(nl-1)*4,nextXp=nl*nl*4;
+ var nl=level(),prevXp=(nl-1)*(nl-1)*40,nextXp=nl*nl*40;
  var pc=Math.min(100,Math.round((S.xp-prevXp)/(nextXp-prevXp)*100));
  var _ni=$('#nickInput');if(_ni&&_ni!==document.activeElement)_ni.value=S.nick;
  var _si=$('#so2Input');if(_si&&_si!==document.activeElement)_si.value=S.so2Id||'';
@@ -646,10 +646,10 @@ function pushRealDrop(name,item,caseName){
 }
 
 /* ---------- модалка и тост ---------- */
-function openModal(html){$('#modal').innerHTML=html;$('#overlay').hidden=false}
+var modalNoBack=false;function openModal(html,noBack){$('#modal').innerHTML=html;$('#overlay').hidden=false;modalNoBack=!!noBack;}
 var authJustDone=0;
 function closeModal(){$('#overlay').hidden=true;pumpFree()}
-$('#overlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+$('#overlay').addEventListener('click',function(e){if(e.target===this&&!modalNoBack)closeModal()});
 var toastT=null;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
 function juice(mine){
@@ -1022,10 +1022,14 @@ function startChat(){
  if(chatSub)return;
  if(!cloudReady){$('#chatList').innerHTML='<p class="sub" style="margin:0">Облако ещё подключается…</p>';return}
  chatSub=true;
- db.collection('chat').orderBy('ts').limit(200).onSnapshot(function(qs){
+ db.collection('chat').limit(300).onSnapshot(function(qs){
   var box=$('#chatList');if(!box)return;
+  var rows=[];
+  qs.forEach(function(d){rows.push({id:d.id,m:d.data()||{}})});
+  rows.sort(function(a,b){var x=a.m.ts,y=b.m.ts;var nx=(typeof x==='number')?x:(Date.parse(x)||0);var ny=(typeof y==='number')?y:(Date.parse(y)||0);return nx-ny});
+  if(rows.length>200)rows=rows.slice(-200);
   var html='';
-  qs.forEach(function(d){
+  for(var _ci=0;_ci<rows.length;_ci++){var d={id:rows[_ci].id,data:function(){return rows[_ci].m}};
    var m=d.data()||{};
    var t=(m.ts||0);var tm='';
    try{tm=new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}
@@ -1034,7 +1038,8 @@ function startChat(){
    html+='<div class="cmsg'+(m.uid===S.uid?' cme':'')+'" data-cid="'+d.id+'"><span class="cname">'+esc(m.nick||'Игрок')+'</span><span class="ctime">'+tm+'</span><div class="ctext">'+esc(m.text||'')+'</div>'
     +'<div class="crow"><span class="cr'+(me1?' on':'')+'" data-r="1">🔥 '+f1+'</span><span class="cr'+(me2?' on':'')+'" data-r="-1">👎 '+fn+'</span>'
     +(CHATMOD&&m.uid&&m.uid!==S.uid?'<span class="cmodbtn" data-mid="'+d.id+'" data-mnick="'+esc(m.nick||'Игрок')+'" data-muid="'+m.uid+'">🛡</span>':'')+'</div></div>';
-  });
+
+  }
   box.innerHTML=html||'<p class="sub" style="margin:0">Пока тихо — напиши первым!</p>';
   box.scrollTop=box.scrollHeight;
  },function(){chatSub=false;var b=$('#chatList');if(b)b.innerHTML='<p class="sub" style="margin:0">Не удалось загрузить чат — проверь интернет</p>'});
@@ -1226,7 +1231,7 @@ function accUI(){
   bl.hidden=true;
  }
 }
-function openAuth(mode){if(mode==='menu'&&Date.now()-authJustDone<10000)return;
+function openAuth(mode,noBack,prev){if(mode==='menu'&&(Date.now()-authJustDone<10000||!$('#overlay').hidden))return;
  var html='';
  if(mode==='menu'){
   html='<button class="xcross" id="btnAuthX" type="button" aria-label="Закрыть">✕</button><h3>Добро пожаловать в Gold Box!</h3><p class="sub">Аккаунт хранит прогресс в облаке: G и скины откроются на любом телефоне</p>'
@@ -1243,7 +1248,7 @@ function openAuth(mode){if(mode==='menu'&&Date.now()-authJustDone<10000)return;
    +'<button class="btn ghost" id="btnAuthSwitch" style="width:100%;margin-top:8px">'+(isReg?'У меня уже есть аккаунт':'Создать новый')+'</button>'
    +'<div class="aerr" id="aerr"></div>';
  }
- openModal(html);
+ openModal(html,1);
  var x=$('#btnAuthX');if(x)x.addEventListener('click',function(){closeModal()});
  if(mode==='menu'){
   $('#btnGoReg').addEventListener('click',function(){openAuth('reg')});
@@ -1251,9 +1256,11 @@ function openAuth(mode){if(mode==='menu'&&Date.now()-authJustDone<10000)return;
   $('#btnGuest').addEventListener('click',function(){localStorage.setItem('gb_guest','1');closeModal();toast('Играем без аккаунта — создать можно в профиле')});
  }else{
   var act=function(){mode==='reg'?doReg():doLogin()};
-  $('#btnAuthSwitch').addEventListener('click',function(){openAuth(mode==='reg'?'login':'reg')});
+  var _saveMail=($('#regMail')||{}).value||'',_savePass=($('#regPass')||{}).value||'';
+  $('#btnAuthSwitch').addEventListener('click',function(){openAuth(mode==='reg'?'login':'reg',1,{mail:_saveMail,pass:_savePass})});
   $('#btnAuthGo').addEventListener('click',act);
   $('#regPass').addEventListener('keydown',function(e){if(e.key==='Enter')act()});
+  if(prev){var _m=$('#regMail'),_p=$('#regPass');if(_m&&!_m.value&&prev.mail)_m.value=prev.mail;if(_p&&!_p.value&&prev.pass)_p.value=prev.pass}
   $('#regMail').focus();
  }
 }
