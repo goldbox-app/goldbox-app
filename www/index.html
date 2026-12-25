@@ -173,6 +173,7 @@ main{max-width:520px;margin:0 auto;padding:10px 14px 12px;position:relative;z-in
 .cr.on{color:var(--gold)}
 .crow{margin-top:4px}
 .cmodbtn{float:right;font-size:14px;cursor:pointer;color:#ff5c7a;user-select:none}
+</style>
 </head>
 <body>
 <canvas id="snow"></canvas>
@@ -1010,7 +1011,7 @@ $('#btnWithdraw').addEventListener('click',function(){
 });
 
 /* ---------- глобальный чат ---------- */
-var ROLE='',CHATMOD=false,MUTED=0;
+var ROLE='',CHATMOD=false,MUTED=0,chatSub=false,chatTimer=0;
 function loadRole(){if(!MAIL||!cloudReady)return;ROLE='';CHATMOD=false;var ab=$('#btnAdmin');if(ab)ab.hidden=true;
  db.collection('admins').doc('list').get().then(function(dd){var em=(dd.exists?(dd.data()||{}).emails:null)||[];
   if(em.indexOf(MAIL)>=0){ROLE='admin';CHATMOD=true;var b=$('#btnAdmin');if(b)b.hidden=false;return}
